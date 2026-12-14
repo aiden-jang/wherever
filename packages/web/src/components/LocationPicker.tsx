@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { NEIGHBORHOODS, type SessionFilters } from "@wherever/shared";
 import { geocode, getLocation } from "../api.js";
 import { FieldLabel, Chevron } from "./FilterControls.js";
+import { Icon } from "./Icon.js";
 const inputClass =
   "w-full rounded-2xl bg-black/40 border border-white/10 px-4 py-3 text-lg outline-none focus:border-ember transition-colors";
 export type LocationStatus = "idle" | "editing" | "searching";
@@ -158,7 +159,7 @@ export function LocationPicker({
       {filters.locationLabel && (
         <div className="flex items-center gap-2">
           <span className="inline-flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-acid bg-acid/10 px-3 py-2 text-sm text-cream">
-            <span aria-hidden>📍</span>
+            <Icon name="pin" size={17} />
             <span className="min-w-0 [overflow-wrap:anywhere]">{filters.locationLabel}</span>
           </span>
           <button
@@ -182,7 +183,8 @@ export function LocationPicker({
               nearMe ? "bg-acid text-ink border-acid" : "border-white/15 text-cream hover:border-white/30"
             }`}
           >
-            📍 Near me
+            <Icon name="pin" size={17} />
+            Near me
           </button>
         )}
         <button

@@ -1,5 +1,6 @@
 import type { Restaurant } from "@wherever/shared";
 import { mapsUrl } from "./DirectionsDialog.js";
+import { Icon } from "./Icon.js";
 
 export function PlanDirections({
   restaurant,
@@ -29,7 +30,7 @@ export function PlanDirections({
       }}
       className="plan-directions"
     >
-      Get directions <span aria-hidden>↗</span>
+      <Icon name="route" size={17} /> Get directions
     </button>
   );
 }

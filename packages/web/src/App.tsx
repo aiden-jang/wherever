@@ -37,9 +37,6 @@ export default function App() {
           style={
             {
               "--aurora-from": mood.from,
-              "--aurora-via": mood.via,
-              "--aurora-to": mood.to,
-              "--aurora-opacity": mood.opacity,
             } as CSSProperties
           }
         />
@@ -57,6 +54,7 @@ export default function App() {
             </span>
           </Link>
           <div className="flex items-center gap-2">
+            <LandingGuideLink />
             <SoundToggle />
           </div>
         </header>
@@ -119,6 +117,14 @@ export default function App() {
       </div>
     </BrowserRouter>
   );
+}
+
+function LandingGuideLink() {
+  return useLocation().pathname === "/" ? (
+    <a className="how-link" href="#how">
+      How it works
+    </a>
+  ) : null;
 }
 
 function LandingUpdate() {

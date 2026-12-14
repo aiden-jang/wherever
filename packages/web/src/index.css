@@ -3,6 +3,8 @@
 @import "./dinner.css";
 @import "./flow.css";
 @import "./winner.css";
+@import "./lobby.css";
+@import "./dialogs.css";
 
 .meal-artwork {
   display: block;
@@ -20,14 +22,14 @@
 
 /* Design tokens (Tailwind v4 @theme -> utility classes like bg-ink, text-ember). */
 @theme {
-  --color-ink: #181b17;
-  --color-ink-soft: #22261f;
-  --color-cream: #f4f1e7;
-  --color-muted: #b0b4a5;
-  --color-ember: #ff9876;
+  --color-ink: #211921;
+  --color-ink-soft: #2b222c;
+  --color-cream: #fff7ec;
+  --color-muted: #c8bfc8;
+  --color-ember: #ff9a78;
   --color-flare: #ff97a9;
   --color-grape: #bba6eb;
-  --color-acid: #d5e8a0;
+  --color-acid: #b8ebc8;
 
   /* One light source. The aurora is warm, so a raised surface casts a warm near-black rather than
      the neutral grey Tailwind's default gives you, which reads as a second lamp in the room. */
@@ -121,6 +123,9 @@
 
 :root {
   color-scheme: dark;
+  --line: #ffffff20;
+  --paper-text: #605458;
+  --butter: #ffdb8a;
 }
 
 /* Headings break evenly instead of stranding one word on the last line; body copy avoids orphans.
@@ -193,37 +198,32 @@ body {
   padding-top: max(var(--pad, 0px), env(safe-area-inset-top));
 }
 
-/* Slow-drifting sunset aurora behind everything. */
-/* Solid ink backdrop pinned to the viewport, behind the aurora. Because it's fixed it always fills
-   the visible screen regardless of where <body> is. That matters when a modal opens: the scroll lock
-   pins <body> with position:fixed and top:-scrollY, shifting it up and leaving an unpainted gap at
-   the bottom equal to the scroll offset. This layer paints that gap ink instead of bare black. It
-   sits below the aurora's z-index so it never covers the glow. */
+/* The fixed backdrop also fills the gap when a dialog locks body scrolling. */
 .grain::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -3;
-  background: var(--color-ink);
+  background: #1d161f;
   pointer-events: none;
 }
 
 .aurora {
   position: fixed;
-  inset: -25%;
+  inset: 0;
   z-index: -2;
-  filter: blur(80px);
-  /* Stops come from the clock (shared/hourMood.ts); the brand colours are the fallback and the
-     dinner-hour value. The long transition means a session that crosses an hour drifts rather
-     than blinks. */
   background:
-    radial-gradient(40% 40% at 25% 30%, var(--aurora-from, var(--color-ember)) 0%, transparent 60%),
-    radial-gradient(38% 38% at 75% 35%, var(--aurora-via, var(--color-flare)) 0%, transparent 60%),
-    radial-gradient(120% 80% at 50% 100%, var(--aurora-to, var(--color-grape)) 0%, transparent 90%);
-  opacity: calc(var(--aurora-opacity, 0.55) * 0.18);
-  transition:
-    background 2.4s ease,
-    opacity 2.4s ease;
+    radial-gradient(ellipse 52% 75% at 75% 30%, #622f3245, transparent),
+    radial-gradient(
+      ellipse 80% 80% at 6% 3%,
+      color-mix(in srgb, var(--aurora-from) 10%, transparent),
+      transparent
+    );
+  transition: background 2.4s ease;
+}
+
+.line-icon {
+  flex: none;
 }
 
 /* Fine film grain over the whole page for a tactile, less-flat feel. */
@@ -233,7 +233,7 @@ body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.06;
+  opacity: 0.033;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 

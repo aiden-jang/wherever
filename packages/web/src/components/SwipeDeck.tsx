@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { Fragment, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   line,
@@ -42,8 +42,6 @@ function Key({ children, label, dim = false }: { children: ReactNode; label: str
     </span>
   );
 }
-
-const RAIL = "table-rail";
 
 export function SwipeDeck({
   restaurants,
@@ -259,26 +257,90 @@ export function SwipeDeck({
     </button>
   );
 
-  if (done) {
-    return (
+  const active = restaurants[index];
+  const card = active ? (
+    <div className="meal-card table-card" style={{ viewTransitionName: "chosen-card" } as CSSProperties}>
+      <div className={dealing ? "deal-in" : undefined}>
+        <ActiveSwipeCard
+          key={active.id}
+          disabled={disabled}
+          onLoadPlace={onLoadPlace}
+          onAnnounce={onAnnounce}
+          restaurant={active}
+          revisit={revisitNote(visited, active.id)}
+          onCommit={commit}
+          onOpenDetail={openDetail}
+        />
+      </div>
+      <VoteControls
+        disabled={disabled}
+        detailsStatus={active.detailsStatus}
+        vetoUsed={vetoUsed}
+        superUsed={superUsed}
+        onVote={commit}
+        onSpent={saySpent}
+        undo={undoControl}
+      />
+
+      {/* Reserve one feedback slot so vote controls stay under the user’s finger. */}
+      <p className={`table-vote-feedback ${spentNote ? "table-vote-warning" : ""}`} aria-live="polite">
+        {spentNote ??
+          (showHint && !active.detailsStatus ? "Swipe or tap a vote. Open Details for more." : "")}
+      </p>
+    </div>
+  ) : (
+    <div className="table-panel text-center">
+      <PlateState art="waiting" />
+      <h2 ref={waitingHeading} tabIndex={-1} className="mt-4 font-display text-3xl font-bold">
+        {groupRound ? "Waiting for the group" : "Finding your dinner"}
+      </h2>
+      <p className="mt-2 text-muted">
+        {groupRound ? waitingLine : "Your votes are in. Choosing your dinner…"}
+      </p>
+      {undoControl}
+      {choices.length > 0 && (
+        <PrivateShortlist liked={likedChoices} restaurants={restaurants} onOpen={openDetail} />
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      {active && (
+        <p className="deck-progress tabular-nums">
+          <span>
+            Place {index + 1} of {restaurants.length}
+          </span>
+          <span aria-hidden="true" className="deck-track">
+            <b style={{ width: `${(100 * (index + 1)) / restaurants.length}%` }} />
+          </span>
+        </p>
+      )}
       <div className="table-layout">
-        <div className="table-panel text-center">
-          <PlateState art="waiting" />
-          <h2 ref={waitingHeading} tabIndex={-1} className="mt-4 font-display text-3xl font-bold">
-            {groupRound ? "Waiting for the group" : "Finding your dinner"}
-          </h2>
-          <p className="mt-2 text-muted">
-            {groupRound ? waitingLine : "Your votes are in. Choosing your dinner…"}
-          </p>
-          {undoControl}
-          {choices.length > 0 && (
-            <PrivateShortlist liked={likedChoices} restaurants={restaurants} onOpen={openDetail} />
-          )}
-        </div>
-        {/* Waiting on other people is exactly when their progress is worth looking at. */}
-        {aside && (
-          <div className={RAIL}>
-            <Fragment key="round-status">{aside}</Fragment>
+        {card}
+        {(active || aside) && (
+          <div className="table-rail">
+            {aside}
+            {active && (
+              <details className="mt-3 hidden border-t border-white/10 lg:block">
+                <summary className="min-h-11 cursor-pointer content-center text-xs text-muted hover:text-cream">
+                  Shortcuts
+                </summary>
+                <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+                  <Key label="pass">←</Key>
+                  <Key label="eat">→</Key>
+                  <Key label="super" dim={superUsed}>
+                    ↑
+                  </Key>
+                  <Key label="veto" dim={vetoUsed}>
+                    V
+                  </Key>
+                  <Key label="undo" dim={!canUndo}>
+                    ⌫
+                  </Key>
+                </p>
+              </details>
+            )}
           </div>
         )}
         {detail && (
@@ -290,76 +352,6 @@ export function SwipeDeck({
           />
         )}
       </div>
-    );
-  }
-
-  const active = restaurants[index]!;
-
-  return (
-    <div className="table-layout">
-      <div className="meal-card table-card" style={{ viewTransitionName: "chosen-card" } as CSSProperties}>
-        <div className={dealing ? "deal-in" : undefined}>
-          <ActiveSwipeCard
-            key={active.id}
-            disabled={disabled}
-            onLoadPlace={onLoadPlace}
-            onAnnounce={onAnnounce}
-            restaurant={active}
-            revisit={revisitNote(visited, active.id)}
-            onCommit={commit}
-            onOpenDetail={openDetail}
-          />
-        </div>
-        <VoteControls
-          disabled={disabled}
-          detailsStatus={active.detailsStatus}
-          vetoUsed={vetoUsed}
-          superUsed={superUsed}
-          onVote={commit}
-          onSpent={saySpent}
-          undo={undoControl}
-        />
-
-        {/* Reserve one feedback slot so vote controls stay under the user’s finger. */}
-        <p className={`table-vote-feedback ${spentNote ? "table-vote-warning" : ""}`} aria-live="polite">
-          {spentNote ??
-            (showHint && !active.detailsStatus ? "Swipe or tap a vote. Open Details for more." : "")}
-        </p>
-      </div>
-
-      <div className={RAIL}>
-        <p className="text-sm text-muted tabular-nums">
-          Place {index + 1} of {restaurants.length}
-        </p>
-        <Fragment key="round-status">{aside}</Fragment>
-        <details className="mt-3 hidden border-t border-white/10 lg:block">
-          <summary className="min-h-11 cursor-pointer content-center text-xs text-muted hover:text-cream">
-            Shortcuts
-          </summary>
-          <p className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
-            <Key label="pass">←</Key>
-            <Key label="eat">→</Key>
-            <Key label="super" dim={superUsed}>
-              ↑
-            </Key>
-            <Key label="veto" dim={vetoUsed}>
-              V
-            </Key>
-            <Key label="undo" dim={!canUndo}>
-              ⌫
-            </Key>
-          </p>
-        </details>
-      </div>
-
-      {detail && (
-        <RestaurantDetail
-          restaurant={detail.restaurant}
-          initialPhotoIndex={detail.photoIndex}
-          demo={demo}
-          onClose={() => setDetail(null)}
-        />
-      )}
-    </div>
+    </>
   );
 }

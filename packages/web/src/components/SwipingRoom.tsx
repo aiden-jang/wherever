@@ -75,59 +75,54 @@ export function SwipingRoom({
         />
       )}
       {deck && deck.length > 0 ? (
-        <>
-          {/* The group panel is handed to the deck rather than placed beside it: the deck owns
-                the round state, so it is the only thing that can put its own status in the same
-                column on a wide screen instead of stacking it under a card that is already tall. */}
-          <MotionConfig reducedMotion="user">
-            <SwipeDeck
-              key={state.deckRevision}
-              disabled={votingPaused}
-              demo={Boolean(state.demo)}
-              restaurants={deck}
-              onLoadPlace={loadPlace}
-              alreadyVoted={alreadyVoted}
-              ballot={ballot}
-              undoAllowed={state.canUndo}
-              visited={visited}
-              superSpent={superUsed}
-              vetoSpent={vetoUsed}
-              groupRound={groupRound}
-              onSwipe={(choice) => send({ type: "swipe", ...choice })}
-              onUndo={(choice) =>
-                send({
-                  type: "undo_swipe",
-                  restaurantId: choice.restaurantId,
-                  choiceId: choice.choiceId ?? null,
-                })
-              }
-              onAnnounce={onAnnounce}
-              aside={
-                <>
-                  {groupRound && progress && (
-                    <RoundProgress progress={progress} isHost={isHost} disabled={votingPaused} send={send} />
+        <MotionConfig reducedMotion="user">
+          <SwipeDeck
+            key={state.deckRevision}
+            disabled={votingPaused}
+            demo={Boolean(state.demo)}
+            restaurants={deck}
+            onLoadPlace={loadPlace}
+            alreadyVoted={alreadyVoted}
+            ballot={ballot}
+            undoAllowed={state.canUndo}
+            visited={visited}
+            superSpent={superUsed}
+            vetoSpent={vetoUsed}
+            groupRound={groupRound}
+            onSwipe={(choice) => send({ type: "swipe", ...choice })}
+            onUndo={(choice) =>
+              send({
+                type: "undo_swipe",
+                restaurantId: choice.restaurantId,
+                choiceId: choice.choiceId ?? null,
+              })
+            }
+            onAnnounce={onAnnounce}
+            aside={
+              <>
+                {groupRound && progress && (
+                  <RoundProgress progress={progress} isHost={isHost} disabled={votingPaused} send={send} />
+                )}
+                {groupRound && progress && <LiveVotes count={progress.votesCast ?? 0} />}
+                {groupRound && progress?.tastePulse && <GroupTasteMap pulse={progress.tastePulse} />}
+                {groupRound &&
+                  session?.filters.revealVoters &&
+                  progress?.finishedIds &&
+                  session.participants.length > 0 && (
+                    <VoterAvatars participants={session.participants} finishedIds={progress.finishedIds} />
                   )}
-                  {groupRound && progress && <LiveVotes count={progress.votesCast ?? 0} />}
-                  {groupRound && progress?.tastePulse && <GroupTasteMap pulse={progress.tastePulse} />}
-                  {groupRound &&
-                    session?.filters.revealVoters &&
-                    progress?.finishedIds &&
-                    session.participants.length > 0 && (
-                      <VoterAvatars participants={session.participants} finishedIds={progress.finishedIds} />
-                    )}
-                  <div className="mt-3">
-                    <ReactionBar
-                      disabled={status !== "open"}
-                      onReact={(emoji) => send({ type: "react", emoji })}
-                    />
-                  </div>
-                </>
-              }
-            />
-          </MotionConfig>
-        </>
+                <div className="mt-3">
+                  <ReactionBar
+                    disabled={status !== "open"}
+                    onReact={(emoji) => send({ type: "react", emoji })}
+                  />
+                </div>
+              </>
+            }
+          />
+        </MotionConfig>
       ) : deck ? (
-        <div className="text-center max-w-sm">
+        <div className="table-panel mx-auto max-w-sm text-center">
           <PlateState art="search" />
           <h1 className="mt-4 font-display text-state font-bold">No places match these filters.</h1>
           <p className="mt-2 text-muted">Try a wider area or fewer filters.</p>

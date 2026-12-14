@@ -38,13 +38,13 @@ export function JoinQr({ code, url }: JoinQrProps) {
   }, [failed, image, open, url]);
 
   return (
-    <div>
+    <div className="invite-qr">
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-controls={panelId}
-        className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-muted hover:bg-white/5 hover:text-cream"
+        className="hover:underline"
       >
         <svg
           aria-hidden="true"

@@ -30,8 +30,8 @@ export function RoundProgress({
   const unfinished = progress.finishedCount < progress.totalParticipants;
 
   return (
-    <div className="mt-3">
-      <p className="text-sm font-semibold text-cream tabular-nums">
+    <div className="round-progress">
+      <p className="text-cream tabular-nums">
         {progress.finishedCount} of {progress.totalParticipants} done
       </p>
       {isHost && unfinished && (
@@ -46,11 +46,11 @@ export function RoundProgress({
                 onClick={() => {
                   if (send({ type: "decide_now" })) setConfirmDecide(false);
                 }}
-                className="min-h-11 font-semibold text-acid underline enabled:hover:text-cream disabled:opacity-60"
+                className="min-h-11 disabled:opacity-60"
               >
                 Decide anyway
               </button>
-              <button onClick={() => setConfirmDecide(false)} className="min-h-11 underline hover:text-cream">
+              <button onClick={() => setConfirmDecide(false)} className="min-h-11">
                 Wait
               </button>
             </>
@@ -63,14 +63,14 @@ export function RoundProgress({
                   setHurriedAt(Date.now());
                   setNow(Date.now());
                 }}
-                className="min-h-11 underline hover:text-cream disabled:no-underline disabled:opacity-50"
+                className="min-h-11 disabled:opacity-50"
               >
                 {hurryWait > 0 ? `Nudge sent (${hurryWait}s)` : "Send a nudge"}
               </button>
               <button
                 disabled={disabled}
                 onClick={() => setConfirmDecide(true)}
-                className="min-h-11 underline enabled:hover:text-cream disabled:opacity-60"
+                className="min-h-11 disabled:opacity-60"
               >
                 Decide now
               </button>

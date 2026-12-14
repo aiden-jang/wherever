@@ -113,7 +113,7 @@ test("an uncached invite offers Home offline and opens after reconnecting", asyn
 
 async function joinByCode(page: Page, code: string, beforeSubmit?: () => Promise<void>) {
   await page.getByRole("button", { name: "Join with a code" }).click();
-  const dialog = page.getByRole("dialog", { name: "Got a code?" });
+  const dialog = page.getByRole("dialog", { name: "Join a room" });
   await dialog.getByRole("textbox", { name: "Your name" }).fill("Guest from Home");
   await dialog.getByRole("textbox", { name: "Room code" }).fill(code);
   await beforeSubmit?.();

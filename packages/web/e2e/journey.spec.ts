@@ -142,7 +142,7 @@ test("landing dialogs remain readable and keep keyboard focus at narrow widths",
     await audit(page);
     const trigger = page.getByRole("button", { name: "Join with a code" });
     await trigger.click();
-    const dialog = page.getByRole("dialog", { name: "Got a code?" });
+    const dialog = page.getByRole("dialog", { name: "Join a room" });
     await dialog.getByRole("textbox", { name: "Your name" }).fill("Sam");
     await dialog.getByRole("textbox", { name: "Room code" }).fill("https://wherever.aidenjang.com/s/ABCDEF");
     await expect(dialog.getByRole("textbox", { name: "Room code" })).toHaveValue("ABCDEF");

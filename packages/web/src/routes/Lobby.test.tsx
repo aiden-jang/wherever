@@ -67,7 +67,22 @@ it("opens group preferences above the host's dinner filters and still allows bot
   fireEvent.click(screen.getByRole("button", { name: "Edit dinner filters" }));
   expect(screen.queryByRole("list", { name: "Dinner filters" })).toBeNull();
 });
-it("keeps group preferences available to guests without exposing the host's filter editor", () => {
+it("keeps the host's start action with the roster and waits for a confirmed area", () => {
+  setup();
+  const roster = screen.getByRole("heading", { name: "At the table" }).closest(".table-rail")!;
+  const controls = screen.getByRole("region", { name: "Start the round" });
+  expect(roster.firstElementChild).toBe(controls);
+  const start = screen.getByRole<HTMLButtonElement>("button", { name: "Start swiping" });
+  expect(controls.textContent).toContain("West Village");
+  fireEvent.click(screen.getByRole("button", { name: "Change area" }));
+  fireEvent.click(screen.getByRole("button", { name: "Search by ZIP or town" }));
+  expect(start.disabled).toBe(true);
+  expect(controls.textContent).toContain("Finish choosing an area");
+  fireEvent.click(screen.getByRole("button", { name: "Cancel location change" }));
+  expect(start.disabled).toBe(false);
+  expect(controls.textContent).toContain("West Village");
+});
+it("keeps group preferences available to guests without exposing host actions", () => {
   const state = vi.mocked(useSessionSocket).getMockImplementation()!("ABCDEF", "Alex");
   vi.mocked(useSessionSocket).mockReturnValue({
     ...state,
@@ -78,6 +93,9 @@ it("keeps group preferences available to guests without exposing the host's filt
   });
   setup();
   expect(screen.getByText("Group preferences").closest("details")!.open).toBe(true);
+  expect(screen.getByRole("heading", { name: "At the table" })).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Start the round" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Start swiping" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Done editing" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit dinner filters" })).toBeNull();
   expect(screen.getByRole("list", { name: "Dinner filters" })).toBeTruthy();

@@ -311,6 +311,13 @@ function LobbyRoom({ code, displayName }: { code: string; displayName: string })
             onLocationStatusChange={setLocationStatus}
             syncError={errorSeq}
           />
+          {error && (
+            <p role="alert" className="text-sm text-flare">
+              {error}
+            </p>
+          )}
+        </div>
+        <div className="table-rail">
           {isHost && (
             <LobbyStart
               filters={session.filters}
@@ -325,13 +332,6 @@ function LobbyRoom({ code, displayName }: { code: string; displayName: string })
               }}
             />
           )}
-          {error && (
-            <p role="alert" className="text-sm text-flare">
-              {error}
-            </p>
-          )}
-        </div>
-        <div className="table-rail">
           <div className="min-w-0">
             <div className="mb-3 flex items-center justify-between gap-3">
               <div className="min-w-0">

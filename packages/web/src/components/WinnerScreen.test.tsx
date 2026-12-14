@@ -99,6 +99,18 @@ it("keeps the winner free of credits and opens the selected photo in a credited 
   fireEvent.click(within(viewer).getByRole("button", { name: "Close" }));
   expect(document.activeElement).toBe(trigger);
 });
+it("keeps sharing and directions on the ticket and restores focus after closing the map chooser", () => {
+  setup(restaurant, { rightSwipes: 2, totalParticipants: 3 });
+  const ticket = within(screen.getByRole("article"));
+  expect(ticket.getByText("2 / 3 picked it")).toBeTruthy();
+  expect(ticket.getByRole("button", { name: "Send the plan" })).toBeTruthy();
+  const trigger = ticket.getByRole("button", { name: "Get directions" });
+  fireEvent.click(trigger);
+  const chooser = screen.getByRole("dialog", { name: "How are we getting there?" });
+  expect(within(chooser).getByText("123 Dinner Lane")).toBeTruthy();
+  fireEvent.click(within(chooser).getByRole("button", { name: "Close" }));
+  expect(document.activeElement).toBe(trigger);
+});
 it("folds secondary information and keeps round actions available", () => {
   const { onAgain, onEditSearch } = setup();
   const details = screen.getByText("Hours & place details").closest("details")!;

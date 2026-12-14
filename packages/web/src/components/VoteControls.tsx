@@ -1,5 +1,6 @@
 import type { Restaurant, SwipeDirection } from "@wherever/shared";
 import type { ReactNode } from "react";
+import { Icon } from "./Icon.js";
 
 export function VoteControls({
   disabled,
@@ -30,7 +31,7 @@ export function VoteControls({
           onClick={() => onVote("left")}
           className="vote-no"
         >
-          <span aria-hidden>✕</span> {detailsStatus === "unavailable" ? "Skip this place" : "Nope"}
+          <Icon name="x" /> {detailsStatus === "unavailable" ? "Skip this place" : "Nope"}
         </button>
         <button
           data-deck-control
@@ -41,7 +42,7 @@ export function VoteControls({
           onClick={() => onVote("right")}
           className="vote-yes"
         >
-          <span aria-hidden>♥</span> Yes, please
+          <Icon name="heart" /> Yes, please
         </button>
       </div>
       <div className="vote-special">

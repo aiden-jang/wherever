@@ -24,15 +24,19 @@ it("quietly cycles example cards while keeping vote controls in place", () => {
   render(<LandingPreview />);
   const yes = screen.getByRole("button", { name: "Yes, please" });
   expect(screen.getByRole("heading", { name: "Late Night Pizza Decisions" })).toBeTruthy();
+  const announcement = screen.getByText("Example 1 of 3").closest("[aria-live]");
+  expect(announcement?.textContent).toContain("4.4 stars");
   advance();
   expect(screen.getByRole("heading", { name: "Noodle Situation" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Yes, please" })).toBe(yes);
   expect(play).not.toHaveBeenCalled();
-  expect(
-    screen.getByRole("heading", { name: "Noodle Situation" }).parentElement?.getAttribute("aria-live"),
-  ).toBe("off");
+  expect(announcement?.getAttribute("aria-live")).toBe("off");
+  expect(announcement?.textContent).toContain("4.1 stars");
   fireEvent.click(yes);
   expect(screen.getByRole("heading", { name: "Probably Fine Tacos" })).toBeTruthy();
+  expect(screen.getByText("Example 3 of 3").closest("[aria-live]")).toBe(announcement);
+  expect(announcement?.getAttribute("aria-live")).toBe("polite");
+  expect(announcement?.textContent).toContain("4.6 stars");
   expect(play).toHaveBeenCalledWith("like");
 });
 it("pauses during hover and keyboard focus, then resumes without a playback control", () => {
@@ -40,29 +44,29 @@ it("pauses during hover and keyboard focus, then resumes without a playback cont
   const preview = screen.getByRole("region", { name: "Example restaurant preview" });
   fireEvent.mouseEnter(preview);
   advance(20_000);
-  expect(screen.getByText("1 / 3 examples")).toBeTruthy();
+  expect(screen.getByText("Example 1 of 3")).toBeTruthy();
   fireEvent.mouseLeave(preview);
   fireEvent.focus(screen.getByRole("button", { name: "Nope" }));
   advance(20_000);
-  expect(screen.getByText("1 / 3 examples")).toBeTruthy();
+  expect(screen.getByText("Example 1 of 3")).toBeTruthy();
   fireEvent.blur(screen.getByRole("button", { name: "Nope" }), { relatedTarget: document.body });
   expect(screen.queryByRole("button", { name: /^(Pause|Play) preview$/ })).toBeNull();
   advance();
-  expect(screen.getByText("2 / 3 examples")).toBeTruthy();
+  expect(screen.getByText("Example 2 of 3")).toBeTruthy();
 });
 it("suspends behind dialogs and leaves automatic cycling off for reduced motion", () => {
   const view = render(<LandingPreview suspended />);
   advance(20_000);
-  expect(screen.getByText("1 / 3 examples")).toBeTruthy();
+  expect(screen.getByText("Example 1 of 3")).toBeTruthy();
   view.rerender(<LandingPreview suspended={false} />);
   advance();
-  expect(screen.getByText("2 / 3 examples")).toBeTruthy();
+  expect(screen.getByText("Example 2 of 3")).toBeTruthy();
   view.unmount();
   vi.mocked(useReducedMotion).mockReturnValue(true);
   render(<LandingPreview />);
   advance(20_000);
-  expect(screen.getByText("1 / 3 examples")).toBeTruthy();
+  expect(screen.getByText("Example 1 of 3")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Pause preview" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Nope" }));
-  expect(screen.getByText("2 / 3 examples")).toBeTruthy();
+  expect(screen.getByText("Example 2 of 3")).toBeTruthy();
 });

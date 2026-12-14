@@ -1,0 +1,114 @@
+.location-methods {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.location-methods > :only-child {
+  grid-column: 1 / -1;
+}
+@container (min-width: 26rem) {
+  .location-methods {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+.sheet-dim {
+  background: #120c16a8;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.dialog-panel,
+form.table-panel {
+  max-width: 27rem;
+  border-radius: 26px;
+  border-color: var(--line);
+  box-shadow: 0 28px 90px #0c020c6e;
+  padding: 30px;
+}
+.dialog-panel > h2,
+form.table-panel h1 {
+  font-size: 2.125rem;
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+}
+.dialog-panel > [aria-label="Close"] {
+  color: var(--color-cream);
+  background: #ffffff0b;
+}
+:is(.dialog-panel, form.table-panel) input:not(.sr-only) {
+  min-height: 50px;
+  border-radius: 12px;
+  background: #1d151e;
+  border-color: #ffffff32;
+  font-size: 16px;
+}
+:is(.dialog-panel, form.table-panel) input:not(.sr-only):focus {
+  border-color: var(--color-ember);
+  box-shadow: 0 0 0 3px #ff9a781c;
+}
+:is(.dialog-panel, form.table-panel) button[type="submit"] {
+  min-height: 52px;
+  border: 0;
+  background: var(--color-ember);
+  color: var(--color-ink);
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.dialog-panel form > label span,
+.location-picker > span:first-child,
+.location-picker label {
+  font-size: 14px;
+  font-weight: 590;
+  color: var(--color-cream);
+}
+.dialog-panel form [role="status"] {
+  background: transparent;
+  border-left: 2px solid var(--color-ember);
+  border-radius: 0;
+  padding-block: 0;
+}
+.dialog-panel form [role="status"] span {
+  margin-top: 3px;
+}
+.dialog-panel form [role="alert"] {
+  background: #ff97a912;
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.dialog-panel .location-methods {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.location-methods button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.location-methods button:not([aria-pressed="true"]) {
+  background: #ffffff07;
+}
+.dialog-panel input[name="code"]:not(.sr-only) {
+  font: 700 1.375rem/1.3 var(--font-display);
+  letter-spacing: 0.18em;
+}
+.dialog-panel input[name="code"]:not(.sr-only)::placeholder {
+  text-transform: none;
+  font: 400 16px/1.3 var(--font-body);
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .dialog-panel,
+  form.table-panel {
+    padding: 22px;
+  }
+  .dialog-panel > h2,
+  form.table-panel h1 {
+    font-size: 1.85rem;
+  }
+}
+@media (max-width: 360px) {
+  .location-methods button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+}

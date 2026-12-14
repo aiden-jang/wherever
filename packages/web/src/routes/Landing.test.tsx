@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createSession, getLocation } from "../api.js";
@@ -35,12 +35,11 @@ function setup() {
 it("shows the default area and creates without asking for location permission", async () => {
   setup();
   expect(getLocation).not.toHaveBeenCalled();
-  expect(screen.getByRole("status").textContent).toContain("Search area: New York City");
-  expect(
-    screen.getByRole("status").compareDocumentPosition(screen.getByRole("button", { name: "Create room" })) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Create room" }));
+  const status = screen.getByRole("status");
+  const create = screen.getByRole("button", { name: "Create room" });
+  expect(status.textContent).toContain("Search area: New York City");
+  expect(status.compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  fireEvent.click(create);
   await waitFor(() =>
     expect(createSession).toHaveBeenCalledWith(
       "Alex",
@@ -95,4 +94,20 @@ it("keeps the default available after denied permission and lets Near me retry",
   fireEvent.click(near);
   await waitFor(() => expect(near.getAttribute("aria-pressed")).toBe("true"));
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("opens the join dialog from the landing page and restores focus to the trigger", async () => {
+  render(
+    <MemoryRouter>
+      <Landing needsRoomReload={() => false} />
+    </MemoryRouter>,
+  );
+  expect(screen.getByLabelText("How it works").id).toBe("how");
+  const join = screen.getByText("Join with a code", { selector: "button" });
+  fireEvent.click(join);
+  const dialog = await screen.findByRole("dialog", { name: "Join a room" });
+  expect(within(dialog).getByLabelText("Room code", { selector: "input" })).toBeTruthy();
+  fireEvent.keyDown(window, { key: "Escape" });
+  await waitFor(() => expect(document.activeElement).toBe(join));
+  expect(dialog.isConnected).toBe(false);
 });

@@ -8,6 +8,7 @@ import { matchReasons, type SessionFilters, type VisitedPlace } from "@wherever/
 import type { MatchState } from "../sessionState.js";
 import { PlanDirections } from "./PlanDirections.js";
 import { DinnerTicket } from "./DinnerTicket.js";
+import { Icon } from "./Icon.js";
 import { RestaurantHours, RestaurantAmenities, isUnavailable } from "./RestaurantFacts.js";
 import { BackupPlaces } from "./BackupPlaces.js";
 import { Confetti } from "./Confetti.js";
@@ -140,6 +141,7 @@ export function WinnerScreen({
                     disabled={shareResult === "sharing"}
                     className="ticket-share"
                   >
+                    <Icon name="share" size={17} />
                     {shareResult === "failed" ? "Try sharing again" : "Send the plan"}
                   </button>
                 </div>

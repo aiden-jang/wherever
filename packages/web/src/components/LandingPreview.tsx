@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { buzz } from "./haptics.js";
+import { Icon } from "./Icon.js";
 import { play } from "./sound.js";
 
 interface TeaserCard {
@@ -93,7 +94,7 @@ export function LandingPreview({ suspended = false }: { suspended?: boolean }) {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <div className="preview-card-viewport">
+      <div className="preview-card-viewport" aria-live={frame.manual ? "polite" : "off"} aria-atomic="true">
         <div key={card.name} className="preview-card-content" data-direction={frame.direction}>
           <div className="preview-photo relative" style={{ background: card.gradient }}>
             <span aria-hidden className="absolute inset-0 grid place-items-center text-glyph">
@@ -103,7 +104,7 @@ export function LandingPreview({ suspended = false }: { suspended?: boolean }) {
               key={card.image}
               src={card.image}
               alt=""
-              fetchPriority={frame.index === 0 ? "high" : undefined}
+              {...(frame.index === 0 ? { fetchpriority: "high" } : {})}
               width={640}
               height={400}
               onError={(event) => {
@@ -111,33 +112,35 @@ export function LandingPreview({ suspended = false }: { suspended?: boolean }) {
               }}
               className="relative h-full w-full object-cover"
             />
+            <div className="preview-playback">
+              <Icon name="deck" size={16} />
+              <span>
+                Example {frame.index + 1} of {CARDS.length}
+              </span>
+            </div>
           </div>
           <div className="preview-card-body">
-            <p className="text-xs font-medium">Example restaurant</p>
-            <div aria-live={frame.manual ? "polite" : "off"}>
-              <h2 className="preview-title mt-2 font-display text-3xl font-bold leading-tight">
-                {card.name}
-              </h2>
-              <p className="preview-meta">
-                {card.category} · {card.rating} stars · {card.price} · {card.distance}
-              </p>
-            </div>
+            <h2 className="preview-title">{card.name}</h2>
+            <p className="preview-meta">
+              <span>
+                <Icon name="star" size={17} />
+                {card.rating}
+                <span className="sr-only"> stars</span>
+              </span>
+              <i aria-hidden /> {card.category} <i aria-hidden /> {card.price} <i aria-hidden />{" "}
+              {card.distance}
+            </p>
           </div>
         </div>
       </div>
       <div className="preview-card-actions">
         <div className="vote-main">
           <button type="button" className="vote-no" onClick={() => vote("left")}>
-            <span aria-hidden>✕</span> Nope
+            <Icon name="x" /> Nope
           </button>
           <button type="button" className="vote-yes" onClick={() => vote("right")}>
-            <span aria-hidden>♥</span> Yes, please
+            <Icon name="heart" /> Yes, please
           </button>
-        </div>
-        <div className="preview-playback">
-          <span>
-            {frame.index + 1} / {CARDS.length} examples
-          </span>
         </div>
       </div>
     </section>

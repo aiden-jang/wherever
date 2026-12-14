@@ -1,6 +1,26 @@
 import { REACTION_EMOJIS, type ServerMessage } from "@wherever/shared";
 import { audit, createRoom, expect, test } from "./fixtures.js";
 
+test("the desktop host can start beside the roster while reviewing the last filters", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await createRoom(page);
+  const start = page.getByRole("button", { name: "Start swiping", exact: true });
+  const roster = page.getByRole("heading", { name: "At the table" });
+  const invite = page.getByRole("region", { name: "Invite to this room" });
+  await expect(start).toBeInViewport({ ratio: 1 });
+  const panel = (await invite.boundingBox())!;
+  const button = (await start.boundingBox())!;
+  expect(button.x).toBeGreaterThan(panel.x + panel.width);
+  expect(button.y + button.height).toBeLessThan((await roster.boundingBox())!.y);
+  const rules = page.getByRole("button", { name: /House rules/ });
+  await rules.click();
+  await rules.evaluate((element) => element.scrollIntoView({ block: "start" }));
+  await expect(invite).not.toBeInViewport();
+  await expect(start).toBeInViewport({ ratio: 1 });
+  await expect(roster).toBeInViewport({ ratio: 1 });
+});
+
 test("mobile setup keeps Start in reach and reflects customized presets", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 });
   await page.emulateMedia({ reducedMotion: "reduce" });

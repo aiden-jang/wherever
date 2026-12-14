@@ -16,8 +16,8 @@ export function DeckSkeleton() {
         </div>
         <div className="vote-controls" aria-hidden>
           <div className="vote-main">
-            <div className="h-[46px] rounded-xl bg-ink/10" />
-            <div className="h-[46px] rounded-xl bg-ink/10" />
+            <div className="bg-ink/10" />
+            <div className="bg-ink/10" />
           </div>
           <div className="vote-special">
             <div className="vote-undo-slot" />

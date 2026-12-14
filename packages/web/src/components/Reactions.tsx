@@ -12,7 +12,7 @@ export function ReactionBar({
   disabled?: boolean;
 }) {
   return (
-    <div className="mx-auto flex w-full max-w-72 flex-nowrap items-center justify-center gap-1">
+    <div className="reaction-bar mx-auto flex w-full max-w-72 flex-nowrap items-center justify-center gap-1">
       {REACTION_EMOJIS.map((emoji) => (
         <button
           key={emoji}

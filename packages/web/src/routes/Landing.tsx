@@ -2,6 +2,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTransitionNavigate } from "../useViewTransition.js";
 import { FieldLabel } from "../components/FilterControls.js";
+import { Icon } from "../components/Icon.js";
 import { LocationPicker, type LocationStatus } from "../components/LocationPicker";
 import { searchArea } from "../components/filterLabels.js";
 import { isCompleteCode, sessionCodeFrom } from "@wherever/shared";
@@ -14,6 +15,24 @@ import { createSession, rememberName, recallName, DEFAULT_FILTERS } from "../api
 
 const inputClass =
   "w-full rounded-2xl bg-black/40 border border-white/10 px-4 py-3 text-lg outline-none focus:border-ember transition-colors";
+
+const steps = [
+  {
+    icon: "group",
+    title: "Gather the hungry",
+    copy: "Share a room link or code. Everyone gets the same places.",
+  },
+  {
+    icon: "deck",
+    title: "Pick your favorites",
+    copy: "A yes earns one point. You get one double-point super-like and one veto to take a place out.",
+  },
+  {
+    icon: "bowl",
+    title: "Go eat something",
+    copy: "The top score wins. Send the plan to your friends and get directions.",
+  },
+] as const;
 
 function CreateForm({ openRoom }: { openRoom: (code: string) => void }) {
   const [name, setName] = useState(recallName);
@@ -230,12 +249,24 @@ export default function Landing({ needsRoomReload }: { needsRoomReload: () => bo
           <h1>
             Big appetites.
             <br />
-            <span className="text-ember">Tiny opinions.</span>
+            Tiny{" "}
+            <span className="opinion">
+              opinions.
+              <svg viewBox="0 0 284 21" preserveAspectRatio="none" aria-hidden>
+                <path
+                  d="M4 16Q86 -2 279 8Q202 8 107 18"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  fill="none"
+                  stroke="currentColor"
+                />
+              </svg>
+            </span>
           </h1>
           <p className="landing-description">
-            Pick somewhere to eat. Together. Swipe on nearby restaurants and let the group decide.
+            Swipe on nearby restaurants with friends. The place with the most points wins.
           </p>
-          <p className="landing-aside">“Anything is fine.” Exceptions apply.</p>
           <div className="landing-actions">
             <button
               type="button"
@@ -245,7 +276,7 @@ export default function Landing({ needsRoomReload }: { needsRoomReload: () => bo
               }}
               className="landing-start"
             >
-              Create a room <span aria-hidden>↗</span>
+              <Icon name="plus" size={20} /> Create a room
             </button>
             <button
               type="button"
@@ -255,40 +286,25 @@ export default function Landing({ needsRoomReload }: { needsRoomReload: () => bo
               }}
               className="landing-join"
             >
-              Join with a code <span aria-hidden>→</span>
+              <Icon name="join" size={18} /> Join with a code
             </button>
           </div>
           <p className="landing-footnote">No account needed. Just a name.</p>
         </section>
-        <section aria-label="Interactive example of restaurant voting">
+        <section className="example-stack" aria-label="Interactive example of restaurant voting">
           <LandingPreview suspended={modal !== null} />
         </section>
       </div>
-      <section className="landing-how" aria-label="How it works">
-        <div className="how-intro">
-          <p>
-            Less debating.
-            <br />
-            More eating.
-          </p>
-        </div>
-        <div className="how-step">
-          <span className="step-number">01</span>
-          <h2>Gather the hungry.</h2>
-          <p>Create a room and share the code or link. Everyone gets the same restaurants.</p>
-        </div>
-        <div className="how-step">
-          <span className="step-number">02</span>
-          <h2>Pick your favorites.</h2>
-          <p>Swipe yes or nope. Each person gets one veto and one super-like per round.</p>
-        </div>
-        <div className="how-step">
-          <span className="step-number">03</span>
-          <h2>Go eat something.</h2>
-          <p>
-            Yes votes earn 1 point, super-likes earn 2, and a veto takes a place out. The highest score wins.
-          </p>
-        </div>
+      <section id="how" tabIndex={-1} className="landing-how" aria-label="How it works">
+        {steps.map(({ icon, title, copy }) => (
+          <div key={icon} className="how-step">
+            <Icon name={icon} size={30} />
+            <div>
+              <h2>{title}</h2>
+              <p>{copy}</p>
+            </div>
+          </div>
+        ))}
       </section>
 
       {modal === "create" && (
@@ -297,7 +313,7 @@ export default function Landing({ needsRoomReload }: { needsRoomReload: () => bo
         </Modal>
       )}
       {modal === "join" && (
-        <Modal title="Got a code?" onClose={() => setModal(null)}>
+        <Modal title="Join a room" onClose={() => setModal(null)}>
           <JoinForm openRoom={openRoom} initialCode={initialCode} />
         </Modal>
       )}

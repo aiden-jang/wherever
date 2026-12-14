@@ -4,6 +4,7 @@ import { distanceText } from "@wherever/shared";
 import { categoryLabel, priceLabel, reviewCountLabel } from "./cardStyle.js";
 import { RestaurantGallery } from "./RestaurantGallery.js";
 import { availabilityLabel } from "./RestaurantFacts.js";
+import { Icon } from "./Icon.js";
 
 export function DinnerTicket({
   restaurant,
@@ -26,7 +27,10 @@ export function DinnerTicket({
       style={{ "--reveal-at": "90ms", viewTransitionName: "chosen-card" } as CSSProperties}
     >
       <div className="ticket-top">
-        <span>Tonight’s plan</span>
+        <span>
+          <Icon name="check" size={17} />
+          Tonight’s plan
+        </span>
         <img src="/art/ticket.svg" alt="" width={26} height={26} />
       </div>
       <RestaurantGallery key={restaurant.id} restaurant={restaurant} className="ticket-photo" compact />
@@ -71,6 +75,7 @@ export function DinnerTicket({
       </div>
       <div className="ticket-tear">
         <span>
+          <Icon name="heart" size={15} />
           {rightSwipes} / {totalParticipants} {hostPicked ? "voted yes" : "picked it"}
         </span>
         <span>

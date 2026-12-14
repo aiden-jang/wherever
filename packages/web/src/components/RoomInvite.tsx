@@ -36,12 +36,12 @@ export function RoomInvite({ code }: { code: string }) {
           {code}
         </button>
       </div>
-      <div className="mt-2 flex flex-wrap gap-x-2">
+      <div className="invite-actions">
         <button
           type="button"
           onClick={() => void shareInvite()}
           disabled={inviteStatus === "sharing"}
-          className="min-h-11 rounded-xl border border-white/20 px-3 text-sm font-semibold hover:bg-white/10 disabled:opacity-60"
+          className="invite-share disabled:opacity-60"
         >
           Invite the group
         </button>
@@ -49,7 +49,7 @@ export function RoomInvite({ code }: { code: string }) {
           type="button"
           onClick={() => void copyInviteLink()}
           disabled={inviteStatus === "sharing"}
-          className="min-h-11 rounded-xl px-2 text-sm font-medium text-muted hover:text-cream hover:underline disabled:opacity-60"
+          className="hover:underline disabled:opacity-60"
         >
           Copy link
         </button>

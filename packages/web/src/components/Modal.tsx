@@ -28,14 +28,14 @@ export function Modal({ title, onClose, children, wide = false }: ModalProps) {
   const focusPanel = useDialogFocus();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
+    <div className="sheet-dim fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
       <div
         ref={(el) => {
           scrollRef.current = el;
           focusPanel(el);
         }}
         tabIndex={-1}
-        className={`relative w-full ${wide ? "max-w-4xl" : "max-w-sm"} max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl bg-ink-soft border border-white/15 p-5 sm:p-7`}
+        className={`relative w-full ${wide ? "max-w-4xl" : "dialog-panel"} max-h-[85dvh] overflow-y-auto overscroll-contain rounded-2xl bg-ink-soft border border-white/15 p-5 sm:p-7`}
         style={{
           transform: dragY ? `translateY(${dragY}px)` : undefined,
           transition: dragY ? "none" : "transform 0.2s ease",

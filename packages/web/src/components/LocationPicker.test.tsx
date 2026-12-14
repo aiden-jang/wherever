@@ -10,6 +10,19 @@ afterEach(() => {
   vi.resetAllMocks();
 });
 describe("location search", () => {
+  it("keeps Near me accessible when switching from a neighborhood to device coordinates", () => {
+    const position = { lat: 40.72, lng: -74 };
+    const initial = { ...DEFAULT_FILTERS, area: "west-village" };
+    const onChange = vi.fn();
+    const view = render(<LocationPicker filters={initial} deviceLocation={position} onChange={onChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "Near me", pressed: false }));
+    const selected = { ...DEFAULT_FILTERS, ...position, area: undefined, locationLabel: undefined };
+    expect(onChange).toHaveBeenCalledWith(selected);
+    view.rerender(<LocationPicker filters={selected} onChange={onChange} />);
+    expect(screen.getByRole("button", { name: "Near me", pressed: true })).toBeTruthy();
+    expect(screen.queryByText("West Village")).toBeNull();
+  });
+
   it("keeps the selected neighborhood collapsed and closes the choices after a new selection", async () => {
     function Picker() {
       const [filters, setFilters] = useState({ ...DEFAULT_FILTERS, area: "west-village" });

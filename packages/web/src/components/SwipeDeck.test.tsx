@@ -79,6 +79,24 @@ it("restores the server's consumed Undo without re-enabling older votes", () => 
   expect(screen.getByText("Place 3 of 4")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Undo last vote" })).toBeNull();
 });
+it("tracks the current restaurant through a restored round, waiting and Undo", () => {
+  setup(true);
+  const checkPosition = (place: number) => {
+    const label = screen.getByText(`Place ${place} of 4`);
+    expect(label.closest(".table-rail")).toBeNull();
+    const track = label.nextElementSibling!;
+    expect(track.getAttribute("aria-hidden")).toBe("true");
+    expect((track.firstElementChild as HTMLElement).style.width).toBe(`${place * 25}%`);
+  };
+  checkPosition(3);
+  fireEvent.click(screen.getByRole("button", { name: "Nope" }));
+  checkPosition(4);
+  fireEvent.click(screen.getByRole("button", { name: "Yes, please" }));
+  expect(screen.queryByText(/^Place \d+ of 4$/)).toBeNull();
+  expect(screen.getByRole("heading", { name: "Waiting for the group" })).toBe(document.activeElement);
+  fireEvent.click(screen.getByRole("button", { name: "Undo last vote" }));
+  checkPosition(4);
+});
 it("moves keyboard focus from a clicked Nope to Yes, and leaves the down arrow for scrolling", () => {
   const { swipe } = setup();
   const nope = screen.getByRole("button", { name: "Nope" });

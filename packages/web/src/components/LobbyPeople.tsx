@@ -108,11 +108,11 @@ export function GroupTasteMap({ pulse }: { pulse: TastePulse }) {
 
   return (
     <div
-      className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs"
+      className="group-pulse mt-3 flex max-w-full flex-wrap items-center gap-x-2 gap-y-1"
       aria-label={`Anonymous group pulse: ${appetite}, ${overlap}, leaning ${price}`}
       title="Built from anonymous totals. No names or restaurants are revealed."
     >
-      <span className="font-semibold text-ember">group pulse</span>
+      <span className="font-semibold">group pulse</span>
       <span className="text-muted">{appetite}</span>
       <span aria-hidden className="text-white/20">
         ·

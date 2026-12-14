@@ -1,0 +1,154 @@
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/inter/index.css";
+
+* {
+  box-sizing: border-box;
+}
+html {
+  color-scheme: dark;
+  background: #201921;
+  color: #d8cdd4;
+  font:
+    100%/1.65 "Inter Variable",
+    system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 0 0, #43292a, transparent 55%),
+    radial-gradient(ellipse at 100% 100%, #2b1f2e, transparent 55%);
+}
+header,
+main {
+  width: min(1056px, 89%);
+  margin: auto;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px 0;
+  border-bottom: 1px solid #fff7ec24;
+}
+.brand,
+h1,
+h2 {
+  font-family: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  color: #fff7ec;
+  line-height: 1.08;
+}
+.brand,
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.brand {
+  font-size: 1.38rem;
+  font-weight: 750;
+  letter-spacing: -0.048em;
+}
+.brand img {
+  transform: rotate(-9deg);
+  border-radius: 23%;
+}
+.back {
+  font-weight: 550;
+  font-size: 0.925rem;
+  color: #fff7ec;
+}
+main {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  padding: clamp(54px, 5.3vw, 82px) 0 100px;
+}
+h1 {
+  margin: 0;
+  letter-spacing: -0.065em;
+  font-size: clamp(3rem, 5.1vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+}
+h1 svg {
+  display: block;
+  width: 2.91em;
+  margin: 0 0 0 0.27em;
+  color: #ff9a78;
+}
+.terms h1 svg {
+  margin-left: 1.9em;
+}
+article {
+  padding-top: 0.38rem;
+}
+h2 {
+  margin: 1.24em 0 0.55em;
+  border-top: 1px solid #fff7ec24;
+  padding-top: 1.1em;
+  font-size: 1.65rem;
+  letter-spacing: -0.035em;
+  font-weight: 730;
+}
+p {
+  margin: 0 0 0.9em;
+}
+p:first-child {
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: #fff7ec;
+  letter-spacing: -0.015em;
+}
+a {
+  color: #ffa788;
+  text-underline-offset: 0.19em;
+}
+a:hover {
+  color: #ffb6c4;
+}
+a:focus-visible {
+  outline: 3px solid #ff9a78;
+  outline-offset: 5px;
+}
+@media (max-width: 840px) {
+  header,
+  main {
+    width: min(640px, 89%);
+  }
+  main {
+    display: block;
+    padding-top: 42px;
+  }
+  article {
+    padding-top: 2.1rem;
+  }
+  header {
+    padding: 21px 0;
+  }
+  .brand {
+    font-size: 1.125rem;
+    gap: 8px;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+  .back {
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+  .back span {
+    display: none;
+  }
+  h1 {
+    font-size: clamp(2.65rem, 12.6vw, 3.7rem);
+  }
+  h2 {
+    font-size: 1.47rem;
+  }
+  p:first-child {
+    font-size: 1.12rem;
+  }
+}

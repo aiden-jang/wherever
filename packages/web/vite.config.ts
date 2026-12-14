@@ -19,6 +19,11 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss(), htmlSiteUrl],
+    build: {
+      rollupOptions: {
+        input: ["index.html", "privacy.html", "terms.html"].map((file) => here + file),
+      },
+    },
     server: {
       // Honor the port the preview/launch harness assigns via PORT; fall back to
       // 5173 for plain `pnpm dev`.

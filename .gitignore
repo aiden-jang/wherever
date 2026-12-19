@@ -2,24 +2,24 @@ node_modules/
 dist/
 build/
 *.log
-.env
-.env.local
-.dev.vars
 .DS_Store
 coverage/
 .vite/
-.wrangler/
-packages/worker/.wrangler/
 *.tsbuildinfo
 
-# Claude Code: launch.json is committed so the repo says how to run itself; local settings are
-# per-machine permission grants with absolute paths in them.
+# Local settings, secrets and Worker state
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
 .claude/settings.local.json
 
-# Browser and unit-test output.
+# Generated test and review output
 test-results/
 playwright-report/
-
-# Generated review output; authored references and curated README images stay tracked.
 /docs/ui-qa/
 /docs/ui-review/
+/art/ui-mocks/

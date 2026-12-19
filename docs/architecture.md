@@ -1,6 +1,6 @@
 # Architecture
 
-Current analytics: `analytics/` holds the fixed browser/Worker event contract, bounded
+`analytics/` holds the fixed browser/Worker event contract, bounded
 anonymous ingestion and credential-free transport. See [Analytics](ANALYTICS.md) for
 coverage, privacy and dashboard queries. Private app paths are not traffic dimensions.
 
@@ -119,5 +119,5 @@ Cached fingerprinted bundles need no background fetch, while stable assets reval
 CI checks the same ordered pipeline as `verify`, then a dependent delivery job
 downloads the verified client artifact and applies migrations before publishing.
 
-See [quality checks](quality.md), [design decisions](../DECISIONS.md), and the
-[ADR directory](adr/0001-durable-objects.md).
+See [quality checks](quality.md), [room and voting decisions](../DECISIONS.md) and
+[deployment](../DEPLOY.md).

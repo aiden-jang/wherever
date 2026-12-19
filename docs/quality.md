@@ -79,40 +79,32 @@ Use `WHEREVER_UI_OUTPUT` to choose the output directory and `WHEREVER_UI_CASE` t
 review one fixture state. Only local preview origins are accepted. Default captures
 are ignored; summarize relevant findings and unavailable checks in the change description.
 
-The capture tool uses browser-only socket/API fixtures with production assets;
-these captures are visual evidence rather than backend integration evidence.
-Keep generated capture sets local or in temporary CI artifacts. Curated README
-images live in `docs/screenshots/`; earlier review records remain in Git history.
-Use the [visitor walkthrough](visitor-review.md) for a separate observed usability session.
+The capture tool uses browser-only socket and API fixtures with production assets.
+Use Worker integration tests to verify backend behavior.
 
-## Limits
+## Manual walkthrough
 
-Browser emulation does not prove physical iPhone behavior, native sharing,
-camera/QR performance, installed-app wake lock/recovery, spoken screen-reader
-output, or actual device performance. Mock/sample runs do not verify the live
-provider's current response shape, key permissions, billing, or deployment.
-Physical-device and live-service review must state their own evidence.
+Use sample data and two browsers. Create a room, share a link and join as a guest.
+Check that the host controls the area and filters. Cancel a location edit and verify
+that the previous area remains selected. Try the keyboard controls and gestures,
+then check Undo after reconnecting. Finish at different times and confirm that
+vetoes stay anonymous. Try a backup, save a ticket and replay the round.
+
+Check the gallery’s attribution against the selected photo. Refuse camera access
+and use manual code entry. Cancel sharing, then simulate a clipboard failure and
+verify that the plan remains selectable. Avoid live provider requests for error tests.
+
+Browser emulation cannot establish physical camera performance, native sharing,
+installed-app recovery, wake lock behavior or spoken screen-reader output. Sample
+runs cannot verify live provider access, billing or quotas. Record these limits
+alongside any device checks.
 
 ## Review artifacts
 
-Keep generated screenshot sets, videos, traces and run reports in ignored
-`test-results/` output or a temporary local directory. CI artifacts should expire.
-Commit authored design references and a small curated set of README images only;
-keep runtime and installation assets separate. Earlier audit records remain in Git
-history. Use synthetic data and remove private information from shared evidence.
+Keep screenshots, traces, videos and review reports in ignored `test-results/` output
+or a temporary directory. Use synthetic data. The narrow and wide screenshots in
+`packages/web/public/` ship with the install manifest. Refresh them with the landing
+page and keep the manifest dimensions in sync.
 
-Location editing keeps the current town until a new result or “Near me” is chosen.
-Cancel closes the editor without changing the room’s location. Create and join
-forms retain visible field labels after typing.
-
-Voting regressions cover one-step Undo across tabs/reconnects, preservation of
-earlier special votes, and focus when switching between pointer and keyboard votes.
-Photo cases check that compact cards omit author overlays and the larger gallery
-opens the selected photo with its matching attribution and source. Landing cases
-cover quiet cycling, stable controls, interaction pauses and reduced motion.
-
-Setup keeps the host’s start action and area/filter summary visible on narrow screens.
-Location permission is requested only by Near me; creation shows New York City as the
-default until an explicit location is chosen. Preset feedback reflects current settings
-and labels customized values. Photo controls and Undo reserve stable space; waiting
-copy stays steady, and result image exports live under Plan image options.
+Use `pnpm --filter @wherever/web run gen:icons` to regenerate the install icons
+and social preview from their SVG sources.

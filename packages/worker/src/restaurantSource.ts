@@ -235,21 +235,16 @@ export function createRestaurantSource(
   switch (kind) {
     case "google":
       if (apiKey) return new GooglePlacesRestaurantSource(apiKey, publicApiBase);
-      // No key configured: degrade to mock instead of failing.
       return new MockRestaurantSource();
     case "mock":
       return new MockRestaurantSource();
     default:
-      /* Unknown source names serve the sample deck and log the configuration mistake. The client receives a sample-data reason. */
       console.warn(`Unknown RESTAURANT_SOURCE "${kind}". Serving the sample deck.`);
       return new MockRestaurantSource();
   }
 }
 
-/**
- * Whether this source name means stand-in restaurants. A misspelt source is the same lie as a spent
- * budget by a different route, so it takes the same flag rather than serving fiction that looks live.
- */
+// Keep the sample label aligned with the provider selected above.
 export function isDemoSource(kind: string, apiKey?: string): boolean {
   return kind !== "google" || !apiKey;
 }

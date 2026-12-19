@@ -31,7 +31,8 @@ Remote migrations and delivery modify production and should be performed deliber
 ## Restaurant configuration
 
 The committed Worker source flag selects Google; without a key it falls back to
-sample restaurants. Local `.dev.vars.example` selects `mock` explicitly.
+sample restaurants. The [local example](packages/worker/.dev.vars.example) selects `mock`.
+Leave its key blank to disable live photo and geocoding requests as well.
 `RESTAURANT_SOURCE` accepts `google` or `mock`; unknown values log a warning and
 serve labeled samples. Live searches require `GOOGLE_PLACES_API_KEY` as a Worker
 secret. Location lookup also requires the provider's Geocoding API.
@@ -49,8 +50,9 @@ not fit requests made by a server-side Worker.
 request kind, but cannot raise it above 950. Invalid values disable that kind.
 The global usage meter commits each reservation atomically before contacting
 Google, counts failed attempts, and refuses requests if the meter is unavailable.
-Cache hits do not spend another reservation. Exhausted searches serve labeled
-samples; exhausted photos and location lookups return 429 without calling Google.
+A room can reuse details already in memory. New photo and geocoding requests
+do not use a shared cache. Exhausted searches serve labeled samples. Exhausted
+photo and location requests return 429 before contacting Google.
 
 Counters reset at midnight Pacific time on the first of the month, matching
 [Google's free-usage reset](https://developers.google.com/maps/billing-and-pricing/overview).

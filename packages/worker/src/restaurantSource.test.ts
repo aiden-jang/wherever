@@ -394,21 +394,15 @@ describe("the demo deck filters like the real one", () => {
   });
 });
 
-describe("a source name nobody meant", () => {
-  /*
-   * `RESTAURANT_SOURCE` took a third value for months after that source was deleted, and the README
-   * went on telling people to set it. A typo, or that stale instruction, put a real restaurant app on
-   * fictional restaurants with nothing said.
-   */
-  it("still deals a deck rather than refusing", () => {
+describe("unsupported restaurant sources", () => {
+  it("falls back to sample restaurants for a retired provider", () => {
     const source = createRestaurantSource("foursquare", "some-key");
     expect(source).toBeInstanceOf(MockRestaurantSource);
   });
 
-  it("counts as demo data, like a spent budget does", () => {
+  it("labels every configuration except Google with a key as sample data", () => {
     expect(isDemoSource("foursquare", "some-key")).toBe(true);
     expect(isDemoSource("mock")).toBe(true);
-    // The one case that is real: google, with a key.
     expect(isDemoSource("google", "some-key")).toBe(false);
     expect(isDemoSource("google", undefined)).toBe(true);
   });

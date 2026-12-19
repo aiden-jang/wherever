@@ -73,7 +73,7 @@ custom_domain = true
 enabled = true
 head_sampling_rate = 1
 
-# Anonymous analytics has its own rate bucket, separate from sign-in and room actions.
+# Anonymous analytics has a separate rate limit from room actions.
 [[ratelimits]]
 name = "EVENT_LIMITER"
 namespace_id = "9001"

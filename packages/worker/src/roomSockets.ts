@@ -1,4 +1,10 @@
-import type { DecisionResult, DemoReason, Participant, ServerMessage } from "@wherever/shared";
+import {
+  publicRoomFilters,
+  type DecisionResult,
+  type DemoReason,
+  type Participant,
+  type ServerMessage,
+} from "@wherever/shared";
 import { socketIdentity, type SessionMeta, type SocketAttachment } from "./roomState.js";
 
 /* Fan-out and participant projections share one payload shape for joins and round transitions. */
@@ -25,6 +31,11 @@ export const participantsOn = (ctx: DurableObjectState, exclude?: WebSocket): Pa
 
 export function sendTo(ws: WebSocket, message: ServerMessage): void {
   ws.send(JSON.stringify(message));
+}
+
+export function rejectJoin(ws: WebSocket, message: string): void {
+  sendTo(ws, { type: "error", message });
+  ws.close(1008, message);
 }
 
 export function broadcastTo(ctx: DurableObjectState, message: ServerMessage, exclude?: WebSocket): void {
@@ -68,34 +79,19 @@ export function resultMessage(
 export async function broadcastSessionState(ctx: DurableObjectState, closing?: WebSocket): Promise<void> {
   const meta = await ctx.storage.get<SessionMeta>("meta");
   if (!meta) return;
-  const { lat, lng, ...publicFilters } = meta.filters;
-  const participants = participantsOn(ctx, closing);
-  const hostId = await ctx.storage.get<string>("hostId");
-  for (const socket of ctx.getWebSockets()) {
-    const identity = socketIdentity(socket);
-    if (socket === closing || !identity) continue;
-    try {
-      sendTo(socket, {
-        type: "session_state",
-        session: {
-          id: meta.code,
-          code: meta.code,
-          status: meta.status,
-          voteMode: meta.voteMode,
-          filters:
-            identity.participantId === hostId
-              ? { ...publicFilters, lat, lng }
-              : {
-                  ...publicFilters,
-                  ...(lat != null && lng != null && !publicFilters.locationLabel
-                    ? { locationLabel: "Host’s location" }
-                    : {}),
-                },
-          participants,
-        },
-      });
-    } catch {
-      // A disconnect during fan-out must not block the other participants.
-    }
-  }
+  broadcastTo(
+    ctx,
+    {
+      type: "session_state",
+      session: {
+        id: meta.code,
+        code: meta.code,
+        status: meta.status,
+        voteMode: meta.voteMode,
+        filters: publicRoomFilters(meta.filters),
+        participants: participantsOn(ctx, closing),
+      },
+    },
+    closing,
+  );
 }

@@ -52,6 +52,34 @@ it("refuses credential-free initialization at the room RPC boundary", async () =
   });
 });
 
+it("terminates mismatched and missing room joins without returning a session", async () => {
+  const code = await create();
+  const other = code === "ABCDEF" ? "BCDEFG" : "ABCDEF";
+  for (const target of [code, other]) {
+    const response = await workers.default.fetch(`${base}/ws/${target}`, {
+      headers: { Upgrade: "websocket" },
+    });
+    const socket = response.webSocket!;
+    const messages: ServerMessage[] = [];
+    let closed: CloseEvent | undefined;
+    socket.addEventListener("message", (e) => {
+      messages.push(JSON.parse(e.data as string));
+    });
+    socket.addEventListener("close", (e) => {
+      closed = e;
+    });
+    socket.accept();
+    socket.send(JSON.stringify({ type: "join", code: other, displayName: "Test" }));
+    try {
+      await expect.poll(() => closed?.code).toBe(1008);
+      expect(closed?.reason).toMatch(/room/i);
+      expect(messages.some((m) => m.type === "session_state" || m.type === "identity")).toBe(false);
+    } finally {
+      socket.close();
+    }
+  }
+});
+
 it("does not let an unowned legacy room acquire a host from its invite", async () => {
   const code = await create();
   const stub = roomStub(code);

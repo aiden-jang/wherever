@@ -1,5 +1,7 @@
 
 # Private routes report fixed categories through the first-party aggregate endpoint.
 /*
-  Content-Security-Policy: script-src 'self'; object-src 'none'; base-uri 'self'
+  Content-Security-Policy: script-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
   Referrer-Policy: no-referrer

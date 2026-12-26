@@ -45,6 +45,7 @@ it("shows the default area and creates without asking for location permission", 
       "Alex",
       expect.objectContaining({ locationLabel: "New York City" }),
       expect.any(AbortSignal),
+      expect.any(String),
     ),
   );
 });
@@ -70,6 +71,7 @@ it("waits for an explicitly requested location before allowing creation", async 
       "Alex",
       expect.objectContaining({ lat: 42, lng: -71 }),
       expect.any(AbortSignal),
+      expect.any(String),
     ),
   );
 });
@@ -94,6 +96,25 @@ it("keeps the default available after denied permission and lets Near me retry",
   fireEvent.click(near);
   await waitFor(() => expect(near.getAttribute("aria-pressed")).toBe("true"));
   expect(screen.queryByRole("alert")).toBeNull();
+});
+
+it("reserves a fresh credential when the attempted creation changes", async () => {
+  vi.mocked(createSession)
+    .mockRejectedValueOnce(new Error("Interrupted"))
+    .mockRejectedValueOnce(new Error("Interrupted"));
+  setup();
+  const submit = screen.getByRole("button", { name: "Create room" });
+  fireEvent.click(submit);
+  await screen.findByRole("alert");
+  fireEvent.click(submit);
+  await screen.findByRole("alert");
+  fireEvent.change(screen.getByRole("textbox", { name: "Your name" }), { target: { value: "Sam" } });
+  fireEvent.click(submit);
+  await waitFor(() => expect(createSession).toHaveBeenCalledTimes(3));
+  const [first, retry, changed] = vi.mocked(createSession).mock.calls.map((call) => call[3]);
+  expect(first).toBeTruthy();
+  expect(retry).toBe(first);
+  expect(changed).not.toBe(first);
 });
 
 it("opens the join dialog from the landing page and restores focus to the trigger", async () => {

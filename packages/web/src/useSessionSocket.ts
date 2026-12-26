@@ -135,7 +135,8 @@ export function useSessionSocket(code: string, displayName: string) {
         if (attempts >= MAX_ATTEMPTS) return dispatch({ type: "connection", status: "closed" });
         attempts += 1;
         dispatch({ type: "connection", status: "connecting" });
-        const delay = Math.min(1000 * 2 ** (attempts - 1), 5000);
+        const limit = Math.min(1000 * 2 ** (attempts - 1), 5000);
+        const delay = Math.floor(limit * (0.5 + Math.random() * 0.5));
         reconnectTimer = setTimeout(connect, delay);
       };
     };

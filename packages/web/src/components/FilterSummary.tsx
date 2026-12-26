@@ -3,13 +3,15 @@ import type { SessionFilters } from "@wherever/shared";
 import { FilterFields } from "./FilterFields";
 import { LocationPicker, type LocationStatus } from "./LocationPicker.js";
 import { filterSummaryChips, searchArea } from "./filterLabels.js";
-import { resolveVibe, radiusLabel, type Vibe } from "@wherever/shared";
+import { publicRoomFilters, resolveVibe, radiusLabel, type Vibe } from "@wherever/shared";
 import { useFilterHighlights } from "./useFilterHighlights.js";
 
-function filterKey(filters: SessionFilters): string {
+function filterKey(filters: SessionFilters, includeArea = true): string {
   return JSON.stringify(
     Object.entries(filters)
-      .filter(([, value]) => value !== undefined)
+      .filter(
+        ([key, value]) => value !== undefined && (includeArea || (key !== "area" && key !== "locationLabel")),
+      )
       .sort(([a], [b]) => a.localeCompare(b)),
   );
 }
@@ -33,7 +35,7 @@ export function FilterSummary({
   locked?: boolean;
   initiallyOpen?: boolean;
   onSavingChange?: (saving: boolean) => void;
-  onChange?: (next: SessionFilters) => boolean;
+  onChange?: (next: SessionFilters, changeLocation: boolean) => boolean;
   syncError?: number;
   vibeCounts: Partial<Record<Vibe, number>>;
 }) {
@@ -42,9 +44,12 @@ export function FilterSummary({
   const [open, setOpen] = useState(initiallyOpen);
   const [changingArea, setChangingArea] = useState(false);
   const [draft, setDraft] = useState<SessionFilters | null>(null);
-  const pending = useRef<string[]>([]);
+  const pending = useRef<{ key: string; changeLocation: boolean }[]>([]);
   useEffect(() => {
-    const acknowledged = pending.current.indexOf(filterKey(filters));
+    // A different tab may have replaced the area while this edit was in flight.
+    const acknowledged = pending.current.findIndex(
+      ({ key, changeLocation }) => key === filterKey(filters, changeLocation),
+    );
     if (acknowledged >= 0) pending.current.splice(0, acknowledged + 1);
     if (!pending.current.length) {
       setDraft(null);
@@ -57,11 +62,12 @@ export function FilterSummary({
     onSavingChange?.(false);
   }, [editable, locked, syncError, onSavingChange]);
 
-  function update(next: SessionFilters) {
-    if (filterKey(next) === filterKey(draft ?? filters)) return;
-    if (locked || !onChange?.(next)) return;
-    pending.current.push(filterKey(next));
-    setDraft(next);
+  function update(next: SessionFilters, changeLocation = false) {
+    if (!changeLocation && filterKey(next) === filterKey(draft ?? filters)) return;
+    if (locked || !onChange?.(next, changeLocation)) return;
+    const visible = publicRoomFilters(next);
+    pending.current.push({ key: filterKey(visible, changeLocation), changeLocation });
+    setDraft(visible);
     onSavingChange?.(true);
   }
   const active = draft ?? filters;
@@ -110,7 +116,7 @@ export function FilterSummary({
               filters={active}
               onLocationStatusChange={onLocationStatusChange}
               onChange={(next) => {
-                update(next);
+                update(next, true);
                 setChangingArea(false);
                 requestAnimationFrame(() => areaButton.current?.focus());
               }}

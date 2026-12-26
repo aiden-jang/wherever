@@ -86,6 +86,36 @@ it("daily cleanup erases indexed legacy rooms including visits newer than the ro
   expect(await db.select().from(sessions).where(eq(sessions.code, other.code))).toHaveLength(1);
 });
 
+it("isolates a cleanup failure, reports only a count, and retries on the next sweep", async () => {
+  const first = await create();
+  const second = await create();
+  await db.update(sessions).set({ createdAt: new Date(Date.now() - SESSION_TTL_MS - 1000) });
+  const failing = {
+    ...bindings,
+    SESSION_ROOM: {
+      idFromName: (code: string) => code,
+      get: (code: string) =>
+        code === first.code
+          ? {
+              expire: async () => {
+                throw new Error(first.code);
+              },
+            }
+          : second.room,
+    },
+  } as unknown as Env;
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    await pruneOldSessions(failing);
+    expect(log).toHaveBeenCalledWith("room_cleanup_failed", { count: 1 });
+    expect((await db.select().from(sessions)).map((r) => r.code)).toEqual([first.code]);
+    await pruneOldSessions(bindings);
+    expect(await db.select().from(sessions)).toEqual([]);
+  } finally {
+    log.mockRestore();
+  }
+});
+
 it("cleans an expired index even when room initialization never completed", async () => {
   const { code, room } = await create();
   await db

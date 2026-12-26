@@ -8,42 +8,47 @@ import { VIBE_IDS } from "./vibes.js";
 
 export const priceTierSchema = z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]);
 
-export const sessionFiltersSchema = z.object({
-  radiusMeters: z.number().int().positive().max(50_000),
-  maxPriceTier: priceTierSchema,
-  priceTiers: z.array(priceTierSchema).max(4).optional(),
-  categories: z.array(z.string().min(1).max(40)).max(40),
-  excludedCategories: z.array(z.string().min(1).max(40)).max(40).optional(),
-  minRating: z.number().min(0).max(5).optional(),
-  minReviews: z.number().int().min(0).max(100_000).optional(),
-  openNow: z.boolean().optional(),
-  sort: z.enum(["popularity", "distance"]).optional(),
-  shuffle: z.boolean().optional(),
-  revealVoters: z.boolean().optional(),
-  roundSeconds: z.number().int().min(0).max(3600).optional(),
-  amenities: z
-    .array(
-      z.enum([
-        "goodForGroups",
-        "servesVegetarianFood",
-        "outdoorSeating",
-        "allowsDogs",
-        "reservable",
-        "takeout",
-        "delivery",
-        "servesCocktails",
-        "servesBrunch",
-        "liveMusic",
-        "goodForChildren",
-      ]),
-    )
-    .max(20)
-    .optional(),
-  area: z.string().min(1).max(40).optional(),
-  lat: z.number().min(-90).max(90).optional(),
-  lng: z.number().min(-180).max(180).optional(),
-  locationLabel: z.string().min(1).max(80).optional(),
-});
+export const sessionFiltersSchema = z
+  .object({
+    radiusMeters: z.number().int().positive().max(50_000),
+    maxPriceTier: priceTierSchema,
+    priceTiers: z.array(priceTierSchema).max(4).optional(),
+    categories: z.array(z.string().min(1).max(40)).max(40),
+    excludedCategories: z.array(z.string().min(1).max(40)).max(40).optional(),
+    minRating: z.number().min(0).max(5).optional(),
+    minReviews: z.number().int().min(0).max(100_000).optional(),
+    openNow: z.boolean().optional(),
+    sort: z.enum(["popularity", "distance"]).optional(),
+    shuffle: z.boolean().optional(),
+    revealVoters: z.boolean().optional(),
+    roundSeconds: z.number().int().min(0).max(3600).optional(),
+    amenities: z
+      .array(
+        z.enum([
+          "goodForGroups",
+          "servesVegetarianFood",
+          "outdoorSeating",
+          "allowsDogs",
+          "reservable",
+          "takeout",
+          "delivery",
+          "servesCocktails",
+          "servesBrunch",
+          "liveMusic",
+          "goodForChildren",
+        ]),
+      )
+      .max(20)
+      .optional(),
+    area: z.string().min(1).max(40).optional(),
+    lat: z.number().min(-90).max(90).optional(),
+    lng: z.number().min(-180).max(180).optional(),
+    locationLabel: z.string().min(1).max(80).optional(),
+  })
+  .refine(
+    ({ lat, lng, area }) => (lat === undefined) === (lng === undefined) && !(area && lat !== undefined),
+    "Choose one complete search center",
+  );
 
 const clientIdSchema = z
   .string()
@@ -128,6 +133,7 @@ const setVibeSchema = z.object({
 const setFiltersSchema = z.object({
   type: z.literal("set_filters"),
   filters: sessionFiltersSchema,
+  changeLocation: z.boolean().optional(),
 });
 
 const setNeverAgainSchema = z.object({

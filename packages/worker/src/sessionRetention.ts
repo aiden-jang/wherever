@@ -50,9 +50,15 @@ export async function pruneOldSessions(env: Env): Promise<void> {
     .from(sessions)
     .where(lte(sessions.createdAt, cutoff))
     .limit(20);
+  let failures = 0;
   for (const { code } of old) {
-    await env.SESSION_ROOM.get(env.SESSION_ROOM.idFromName(code)).expire(code);
+    try {
+      await env.SESSION_ROOM.get(env.SESSION_ROOM.idFromName(code)).expire(code);
+    } catch {
+      failures++;
+    }
   }
+  if (failures) console.error("room_cleanup_failed", { count: failures });
   await env.DB.prepare(
     "DELETE FROM visited_places WHERE visited_at<=? AND NOT EXISTS(SELECT 1 FROM sessions WHERE sessions.code=visited_places.session_code)",
   )

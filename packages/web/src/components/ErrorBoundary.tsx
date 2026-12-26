@@ -20,8 +20,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   override componentDidCatch(error: unknown): void {
-    // Surface it in the console for debugging; the UI stays calm.
-    console.error("App crashed:", error);
+    if (import.meta.env.DEV) console.error("App crashed:", error);
   }
 
   override render(): ReactNode {

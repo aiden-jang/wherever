@@ -239,7 +239,7 @@ export function createRestaurantSource(
     case "mock":
       return new MockRestaurantSource();
     default:
-      console.warn(`Unknown RESTAURANT_SOURCE "${kind}". Serving the sample deck.`);
+      console.warn("unknown_restaurant_source");
       return new MockRestaurantSource();
   }
 }

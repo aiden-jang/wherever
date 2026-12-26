@@ -9,7 +9,7 @@ export const sessions = sqliteTable("sessions", {
   code: text("code").notNull().unique(),
   status: text("status").notNull().default("lobby"),
   voteMode: text("vote_mode").notNull().default("majority"),
-  // Filters stored as JSON text: { radiusMeters, maxPriceTier, categories }.
+  // Required for older rows. New rooms store "{}" and keep filters in the room only.
   filters: text("filters").notNull(),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()

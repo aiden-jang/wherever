@@ -33,8 +33,9 @@ ORDER BY app, events DESC
 
 Cloudflare dashboard → Storage & databases → Analytics Engine → `aidenjang_events`
 → Studio. Filter `blob1` to `wherever`. Browser-only events remain affected by blockers
-and offline use. Ordinary operational request logs remain separate; this change does
-not erase historical analytics URLs.
+and offline use. Worker observability redacts query strings and disables automatic
+invocation logs to keep room paths out of routine diagnostics. This does not
+erase historical analytics URLs or change third-party logging policies.
 
 Verify before release: schema rejects IDs/prose/unknown fields, body limits and cross-origin
 requests are enforced, offline reporting does not affect the app, and a built-browser

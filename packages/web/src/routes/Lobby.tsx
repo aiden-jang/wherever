@@ -306,7 +306,7 @@ function LobbyRoom({ code, displayName }: { code: string; displayName: string })
             locked={starting || status !== "open"}
             initiallyOpen={isHost}
             onSavingChange={setSavingFilters}
-            onChange={(filters) => send({ type: "set_filters", filters })}
+            onChange={(filters, changeLocation) => send({ type: "set_filters", filters, changeLocation })}
             locationStatus={locationStatus}
             onLocationStatusChange={setLocationStatus}
             syncError={errorSeq}

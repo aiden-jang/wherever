@@ -230,7 +230,7 @@ export async function nextRoundDeck(
     deck = await fetchFreshDeck({ ...request, meta });
   } catch (error) {
     if (error instanceof ExpiredRoomError) throw error;
-    console.error("restaurant_deck_failed", error);
+    console.error("restaurant_deck_failed", { action: "replay" });
     return { error: "Couldn’t load more places. Try again in a moment." };
   }
   await putLive(request.storage, { lastSearchRadius: wider });

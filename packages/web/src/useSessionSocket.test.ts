@@ -53,6 +53,25 @@ afterEach(() => {
 });
 
 describe("session socket ownership", () => {
+  it("spreads retries within the backoff window and stops after a rejected join", () => {
+    vi.useFakeTimers();
+    const random = vi.spyOn(Math, "random").mockReturnValue(0.5);
+    try {
+      const hook = renderHook(() => useSessionSocket("ABCDEF", "Alex"));
+      act(() => newest().close(1006));
+      act(() => vi.advanceTimersByTime(749));
+      expect(Socket.instances).toHaveLength(1);
+      act(() => vi.advanceTimersByTime(1));
+      expect(Socket.instances).toHaveLength(2);
+      act(() => newest().close(1008, "That room does not exist."));
+      act(() => vi.advanceTimersByTime(60000));
+      expect(Socket.instances).toHaveLength(2);
+      expect(hook.result.current.error).toBe("That room does not exist.");
+    } finally {
+      random.mockRestore();
+    }
+  });
+
   it("keeps a received result when the browser refuses its transition", () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false }));
     Object.defineProperty(document, "startViewTransition", {

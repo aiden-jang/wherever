@@ -81,6 +81,14 @@ export interface SetVibeMessage {
 export interface SetFiltersMessage {
   type: "set_filters";
   filters: SessionFilters;
+  /** Ordinary filter edits may carry a stale public area from another tab. */
+  changeLocation?: boolean;
+}
+
+export function publicRoomFilters({ lat, lng, ...filters }: SessionFilters): SessionFilters {
+  if (lat != null && lng != null && !filters.locationLabel && !filters.area)
+    filters.locationLabel = "Selected area";
+  return filters;
 }
 
 /** Any seat may set this, not just the host: a place one person cannot eat at is a place the group

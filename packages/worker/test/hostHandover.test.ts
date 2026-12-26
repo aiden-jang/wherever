@@ -1,4 +1,7 @@
-import { exports as workers } from "cloudflare:workers";
+import { env, exports as workers } from "cloudflare:workers";
+import { runInDurableObject } from "cloudflare:test";
+import type { Env } from "../src/env.js";
+import type { SessionMeta } from "../src/roomState.js";
 import { describe, expect, it } from "vitest";
 import type { ClientMessage, ServerMessage } from "@wherever/shared";
 
@@ -40,14 +43,14 @@ async function join(code: string, displayName: string, clientId?: string) {
   return { send, seen, until, close: () => socket.close() };
 }
 
-async function session() {
+async function session(location = {}) {
   const res = await workers.default.fetch(`${BASE}/api/sessions`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       clientId: creatorId,
       displayName: "Alex",
-      filters: { radiusMeters: 5000, maxPriceTier: 3, categories: [] },
+      filters: { radiusMeters: 5000, maxPriceTier: 3, categories: [], ...location },
     }),
   });
   return ((await res.json()) as { code: string }).code;
@@ -57,6 +60,63 @@ const hostIn = (msg: Extract<ServerMessage, { type: "session_state" }>) =>
   msg.session.participants.find((p) => p.isHost)?.displayName ?? null;
 
 describe("the host leaving", () => {
+  it("keeps the private center through handover, edits, presets and reconnects", async () => {
+    const center = { lat: 39.731234, lng: -104.912345 };
+    const code = await session(center);
+    const rooms = (env as unknown as Env).SESSION_ROOM;
+    const stored = () =>
+      runInDurableObject(
+        rooms.get(rooms.idFromName(code)),
+        async (_room, state) => (await state.storage.get<SessionMeta>("meta"))!.filters,
+      );
+    const owner = await join(code, "Alex", creatorId);
+    const id = crypto.randomUUID();
+    const guest = await join(code, "Sam", id);
+    await guest.until("session_state", (m) => m.session.participants.length === 2);
+    owner.close();
+    const promoted = await guest.until("session_state", (m) => hostIn(m) === "Sam");
+    const filters = promoted.session.filters;
+    expect(filters).not.toHaveProperty("lat");
+    expect(filters).not.toHaveProperty("lng");
+    expect(filters.locationLabel).toBe("Selected area");
+    guest.send({ type: "set_filters", filters: { ...filters, radiusMeters: 4800 } });
+    await guest.until("session_state", (m) => m.session.filters.radiusMeters === 4800);
+    expect(await stored()).toMatchObject({ ...center, radiusMeters: 4800 });
+    guest.send({ type: "set_vibe", vibe: "quick" });
+    const preset = await guest.until("session_state", (m) => m.session.filters.radiusMeters === 800);
+    expect(await stored()).toMatchObject(center);
+    const rejoined = await join(code, "Sam", id);
+    const restored = await rejoined.until("session_state", () => true);
+    expect(restored.session.filters).toEqual(preset.session.filters);
+    const newCenter = { lat: 0, lng: -1, locationLabel: "New town" };
+    rejoined.send({ type: "set_filters", filters: { ...filters, ...newCenter }, changeLocation: true });
+    await rejoined.until("session_state", (m) => m.session.filters.locationLabel === "New town");
+    guest.send({ type: "set_filters", filters: { ...filters, minRating: 3 }, changeLocation: false });
+    await rejoined.until("session_state", (m) => m.session.filters.minRating === 3);
+    expect(await stored()).toMatchObject(newCenter);
+    rejoined.send({ type: "set_vibe", vibe: null });
+    await rejoined.until("vibes", (m) => !m.counts.quick);
+    expect(await stored()).toMatchObject(newCenter);
+    rejoined.send({
+      type: "set_filters",
+      filters: { ...filters, area: "soho", locationLabel: undefined },
+      changeLocation: true,
+    });
+    await rejoined.until("session_state", (m) => m.session.filters.area === "soho");
+    expect(await stored()).not.toHaveProperty("lat");
+    expect(await stored()).not.toHaveProperty("lng");
+    for (const member of [owner, guest, rejoined]) {
+      for (const message of member.seen) {
+        if (message.type === "session_state") {
+          expect(message.session.filters).not.toHaveProperty("lat");
+          expect(message.session.filters).not.toHaveProperty("lng");
+        }
+      }
+    }
+    guest.close();
+    rejoined.close();
+  });
+
   it("hands the room to a guest with a valid host credential", async () => {
     const code = await session();
     const alex = await join(code, "Alex", creatorId);

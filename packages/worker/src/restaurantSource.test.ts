@@ -188,6 +188,7 @@ describe("mapGooglePlace", () => {
     const { distanceMeters } = mapGooglePlace(p, center);
     expect(distanceMeters).toBeGreaterThan(900);
     expect(distanceMeters).toBeLessThan(1100);
+    expect(distanceMeters % 100).toBe(0);
   });
 
   it("maps price-level enums and falls back safely", () => {

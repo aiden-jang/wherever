@@ -28,8 +28,13 @@ flowchart LR
 
 ## A room's lifecycle
 
-The HTTP create route validates filters, persists a D1 row, and initializes room
-metadata. Join validates a client message and restores identity from a per-session
+The HTTP create route bounds the body and validates filters. A digest of the fresh,
+random creator credential keys a D1 reservation. A retry from the same open form
+reuses that credential until a name or area change. The room atomically stores
+its reservation, host and expiry alarm. A duplicate initialization for that
+reservation leaves the current owner and round alone. A lost reply leaves the
+index available for retry or expiry. Confirmed code collisions retry a bounded
+number of times. Join validates a client message and restores identity from a per-session
 client ID. Socket attachments survive hibernation; connected participants are
 deduplicated across reconnect overlap.
 
@@ -47,6 +52,14 @@ visitors to create a new room. A connected host's departure starts a grace
 deadline. If no guest with a valid host credential remains when it expires,
 the seat stays reserved for its current host. Reassignment updates the stored
 owner and live attachments. The alarm also tracks round deadlines and room expiry.
+
+Search coordinates stay in room storage. Every socket, including a promoted
+host's, receives a public area label or neighborhood. Ordinary filter changes
+preserve the stored center, even when submitted from a stale tab. Explicit area
+changes replace it and update the base used when a preference clears. Displayed
+provider distances are rounded to avoid sending meter-accurate measurements.
+The required legacy D1 filters column receives an empty object for new rooms.
+Existing rows expire on their original schedule.
 
 D1 holds session records and past picks. Durable Object storage keeps room metadata,
 votes, identity maps, and the deck and verdict references. Live Places records stay
@@ -84,7 +97,8 @@ the filters editable. These limits count calls rather than provider charges.
 
 ## Client composition and lifetime
 
-`useSessionSocket` owns connection and retry mechanics. Voting pauses on disconnect.
+`useSessionSocket` backs off with jitter after connection failures. A rejected
+join ends automatic retries. Voting pauses on disconnect.
 After reconnect, the server supplies the confirmed votes and active round, and any
 unconfirmed card is offered again. Votes carry the round identifier.
 `sessionReducer` applies snapshots and resets room state on a code change.

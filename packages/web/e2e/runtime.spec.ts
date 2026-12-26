@@ -19,7 +19,7 @@ test("an interrupted upload leaves the Worker and live room usable", async ({ pa
       // Announce a body, send only its first byte, then hang up while the Worker reads it.
       // Wrangler used to treat this normal client cancellation as a fatal proxy error.
       socket.write(
-        `POST /api/sessions HTTP/1.1\r\nHost: ${origin.host}\r\nContent-Type: application/json\r\nContent-Length: 65536\r\n\r\n{`,
+        `POST /api/sessions HTTP/1.1\r\nHost: ${origin.host}\r\nContent-Type: application/json\r\nContent-Length: 8192\r\n\r\n{`,
         () => {
           disconnect = setTimeout(() => socket.destroy(), 100);
         },

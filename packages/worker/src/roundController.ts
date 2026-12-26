@@ -92,7 +92,7 @@ export class RoundController {
       });
     } catch (error) {
       if (error instanceof ExpiredRoomError) throw error;
-      console.error("restaurant_deck_failed", error);
+      console.error("restaurant_deck_failed", { action: "start" });
       return sendTo(ws, {
         type: "error",
         message: "Couldn’t load restaurants. Try again shortly.",

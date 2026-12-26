@@ -42,6 +42,7 @@ function CreateForm({ openRoom }: { openRoom: (code: string) => void }) {
   const [error, setError] = useState<string | null>(null);
   const alive = useRef(true);
   const createRequest = useRef<AbortController | null>(null);
+  const attempt = useRef<{ name: string; filters: SessionFilters; clientId: string } | null>(null);
   useLayoutEffect(() => {
     alive.current = true;
     return () => {
@@ -62,6 +63,10 @@ function CreateForm({ openRoom }: { openRoom: (code: string) => void }) {
       rememberName(name.trim());
       const controller = new AbortController();
       createRequest.current = controller;
+      // An interrupted response can hide an already-created room. Reuse its seat for the same submission.
+      if (!attempt.current || attempt.current.name !== name.trim() || attempt.current.filters !== filters) {
+        attempt.current = { name: name.trim(), filters, clientId: crypto.randomUUID() };
+      }
       const code = await createSession(
         name.trim(),
         {
@@ -69,6 +74,7 @@ function CreateForm({ openRoom }: { openRoom: (code: string) => void }) {
           ...(usingExplicitCenter ? {} : { locationLabel: "New York City" }),
         },
         controller.signal,
+        attempt.current.clientId,
       );
       if (alive.current) openRoom(code);
     } catch (err) {

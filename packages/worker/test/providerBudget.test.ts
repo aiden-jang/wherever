@@ -46,6 +46,32 @@ describe("provider budget enforcement", () => {
     },
   );
 
+  it.each([
+    [
+      [
+        { types: ["locality"], long_name: "Denver" },
+        { types: ["administrative_area_level_1"], short_name: "CO" },
+      ],
+      "Denver, CO",
+    ],
+    [[], "Selected area"],
+  ] as const)("shares only an area label from geocoding %j", async (components, label) => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({
+        status: "OK",
+        results: [
+          {
+            formatted_address: "12 Private Street, Denver, CO",
+            address_components: [{ types: ["route"], long_name: "Private Street" }, ...components],
+            geometry: { location: { lat: 40, lng: -74 } },
+          },
+        ],
+      }),
+    );
+    const response = await request(geocodePath());
+    expect(await response.json()).toEqual({ lat: 40, lng: -74, label });
+  });
+
   it("keeps an actual zero-result geocode distinct from a provider failure", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json({ status: "ZERO_RESULTS", results: [] }));
     const response = await request(geocodePath());

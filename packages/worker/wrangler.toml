@@ -72,6 +72,12 @@ custom_domain = true
 [observability]
 enabled = true
 head_sampling_rate = 1
+redact_query_string = true
+
+[observability.logs]
+enabled = true
+# Room codes occur in paths even after query strings have been removed.
+invocation_logs = false
 
 # Anonymous analytics has a separate rate limit from room actions.
 [[ratelimits]]

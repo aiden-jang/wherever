@@ -15,7 +15,7 @@ import type { SessionRoom } from "../src/sessionRoom.js";
 const creatorId = crypto.randomUUID();
 const BASE = "https://wherever.test";
 
-async function host() {
+async function host(categories: string[] = []) {
   const created = await workers.default.fetch(`${BASE}/api/sessions`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -23,7 +23,7 @@ async function host() {
       clientId: creatorId,
       displayName: "Alex",
       // Every price tier, so the sample deck is big enough to leave a reserve behind round one.
-      filters: { radiusMeters: 4800, maxPriceTier: 4, categories: [] },
+      filters: { radiusMeters: 4800, maxPriceTier: 4, categories },
     }),
   });
   const { code } = (await created.json()) as { code: string };
@@ -74,7 +74,8 @@ describe("running it back", () => {
           await controller.handleStartRound(socket);
           expect(await state.storage.get("meta")).toMatchObject({ status: "lobby" });
           expect(await state.storage.get("deck")).toBeUndefined();
-          expect(log).toHaveBeenCalledWith("restaurant_deck_failed", failure);
+          expect(log).toHaveBeenCalledWith("restaurant_deck_failed", { action: "start" });
+          expect(log.mock.calls.flat()).not.toContain(failure);
           await controller.handleStartRound(socket);
           expect(await state.storage.get("meta")).toMatchObject({ status: "swiping" });
         } finally {
@@ -196,9 +197,11 @@ describe("running it back", () => {
   });
 
   it("does not spend a capped round on `same`", async () => {
-    const h = await host();
+    // Exercise the cap with a small real deck so the test cost tracks rounds, not catalog size.
+    const h = await host(["Burgers", "Tacos"]);
     h.send({ type: "start_round" });
     const dealt = await h.waitFor("deck");
+    expect(dealt.restaurants.length).toBeGreaterThanOrEqual(2);
     await decide(h, dealt.restaurants);
 
     // Past the cap (20) with room to spare: if `same` counted, the last of these would be refused.
@@ -206,7 +209,9 @@ describe("running it back", () => {
       const before = h.seen.length;
       h.send({ type: "again", deck: "same" });
       const again = await h.waitFor("deck", before);
-      await decide(h, again.restaurants);
+      expect(again.roundId).toBe(i + 2);
+      expect(again.restaurants).toHaveLength(dealt.restaurants.length);
+      expect((await decide(h, again.restaurants)).round).toBe(again.roundId);
     }
     expect(h.seen.filter((m) => m.type === "error")).toHaveLength(0);
 

@@ -1,12 +1,10 @@
 import { handleAnalytics } from "../../../analytics/worker.js";
 import { Hono } from "hono";
-import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
-import { CODE_ALPHABET, CODE_LENGTH, type SessionFilters } from "@wherever/shared";
+import { bodyLimit } from "hono/body-limit";
+import { CODE_ALPHABET, CODE_LENGTH } from "@wherever/shared";
 import { createSessionSchema } from "@wherever/shared/schemas";
-import { sessions } from "./db/schema.js";
+import { createRoom } from "./createRoom.js";
 import { pruneOldSessions } from "./sessionRetention.js";
-import { generateSessionCode } from "./code.js";
 import { isValidPhotoRef } from "./googlePlace.js";
 import type { Env } from "./env.js";
 
@@ -36,10 +34,8 @@ app.use("*", async (c, next) => {
   }
 });
 
-// Log the real error server-side (visible in `wrangler tail` / Workers Logs) while keeping the
-// client response generic. Without this, Hono swallows the cause as a bare "Internal Server Error".
-app.onError((err, c) => {
-  console.error("Unhandled error:", err);
+app.onError((_err, c) => {
+  console.error("request_failed", { status: 500 });
   return c.json({ error: "Something went wrong. Please try again." }, 500);
 });
 
@@ -54,53 +50,36 @@ app.get("/api/usage", async (c) => {
 });
 
 // Reserve the creator’s seat before publishing the invite code.
-app.post("/api/sessions", async (c) => {
-  const ip = c.req.header("cf-connecting-ip") ?? "local";
-  const limiter = c.env.RATE_LIMITER.get(c.env.RATE_LIMITER.idFromName(`create:${ip}`));
-  if (!(await limiter.hit(CREATE_LIMIT, CREATE_WINDOW_MS))) {
-    return c.json({ error: "Too many room requests. Try again later." }, 429);
-  }
+app.post(
+  "/api/sessions",
+  bodyLimit({ maxSize: 16 * 1024, onError: (c) => c.json({ error: "Room settings are too large." }, 413) }),
+  async (c) => {
+    const ip = c.req.header("cf-connecting-ip") ?? "local";
+    const limiter = c.env.RATE_LIMITER.get(c.env.RATE_LIMITER.idFromName(`create:${ip}`));
+    if (!(await limiter.hit(CREATE_LIMIT, CREATE_WINDOW_MS))) {
+      return c.json({ error: "Too many room requests. Try again later." }, 429);
+    }
 
-  const body = await c.req.json().catch(() => null);
-  const parsed = createSessionSchema.safeParse(body);
-  if (!parsed.success) {
-    const needsCreator = parsed.error.issues.some((issue) => issue.path[0] === "clientId");
-    return c.json(
-      { error: needsCreator ? "Reload Wherever before creating a room." : "Invalid room settings." },
-      400,
-    );
-  }
+    const body = await c.req.json().catch(() => null);
+    const parsed = createSessionSchema.safeParse(body);
+    if (!parsed.success) {
+      const needsCreator = parsed.error.issues.some((issue) => issue.path[0] === "clientId");
+      return c.json(
+        { error: needsCreator ? "Reload Wherever before creating a room." : "Invalid room settings." },
+        400,
+      );
+    }
 
-  const db = drizzle(c.env.DB);
-  const code = generateSessionCode();
-  const id = crypto.randomUUID();
-  const filters: SessionFilters = parsed.data.filters;
-  const createdAt = new Date(Math.floor(Date.now() / 1000) * 1000);
-
-  await db.insert(sessions).values({
-    id,
-    code,
-    status: "lobby",
-    voteMode: "majority",
-    filters: JSON.stringify(filters),
-    createdAt,
-  });
-
-  // Seed the Durable Object that will own this session's realtime state.
-  const room = c.env.SESSION_ROOM.get(c.env.SESSION_ROOM.idFromName(code));
-  if (
-    !(await room.initialize(
-      { code, status: "lobby", voteMode: "majority", filters },
-      createdAt.getTime(),
-      parsed.data.clientId,
-    ))
-  ) {
-    await db.delete(sessions).where(eq(sessions.id, id));
+    try {
+      const code = await createRoom(c.env, parsed.data.clientId, parsed.data.filters);
+      if (code) return c.json({ code }, 201);
+      console.warn("room_codes_unavailable");
+    } catch {
+      console.error("room_creation_failed", { status: 503 });
+    }
     return c.json({ error: "Could not reserve a new room. Please try again." }, 503);
-  }
-
-  return c.json({ code }, 201);
-});
+  },
+);
 
 // Geocode a ZIP code or town without storing the provider’s formatted address in a shared cache.
 const GEOCODE_LIMIT = 20;
@@ -135,7 +114,7 @@ app.get("/api/geocode", async (c) => {
   const data = (await res.json().catch(() => null)) as {
     status?: string;
     results?: {
-      formatted_address?: string;
+      address_components?: { types?: string[]; long_name?: string; short_name?: string }[];
       partial_match?: boolean;
       geometry?: { location?: { lat: number; lng: number } };
     }[];
@@ -166,7 +145,12 @@ app.get("/api/geocode", async (c) => {
       409,
     );
   }
-  return c.json({ lat: loc.lat, lng: loc.lng, label: (top.formatted_address ?? q).slice(0, 80) });
+  // The label is shared with the room. A formatted address or raw query can identify a home.
+  const component = (type: string) => top.address_components?.find((part) => part.types?.includes(type));
+  const town = component("locality") ?? component("postal_town");
+  const region = component("administrative_area_level_1");
+  const label = [town?.long_name, region?.short_name ?? region?.long_name].filter(Boolean).join(", ");
+  return c.json({ lat: loc.lat, lng: loc.lng, label: (label || "Selected area").slice(0, 80) });
 });
 
 // Google photo names can expire. Fetch only when an image is requested and do not cache its bytes.

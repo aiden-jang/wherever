@@ -24,8 +24,8 @@ export async function createSession(
   displayName: string,
   filters: SessionFilters = DEFAULT_FILTERS,
   signal?: AbortSignal,
+  clientId: string = crypto.randomUUID(),
 ): Promise<string> {
-  const clientId = crypto.randomUUID();
   const res = await request(
     "/api/sessions",
     {
@@ -69,7 +69,7 @@ export function getLocation(): Promise<{ lat: number; lng: number } | null> {
 /**
  * Resolve a zip/town through the Worker, which holds the provider key. Short queries
  * return null; rejected searches throw the server's reason for retry feedback.
- * `label` is the provider's formatted address.
+ * `label` is an area description suitable for the whole room.
  */
 export async function geocode(
   query: string,

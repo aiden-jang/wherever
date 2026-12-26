@@ -191,8 +191,10 @@ export function mapGooglePlace(
     // Google already rates 0-5, matching our scale.
     rating: p.rating != null ? Math.round(p.rating * 10) / 10 : null,
     reviewCount: p.userRatingCount ?? null,
+    // Several exact distances to known addresses would reveal the private search center.
     distanceMeters: p.location
-      ? haversineMeters(center, { lat: p.location.latitude, lng: p.location.longitude })
+      ? Math.round(haversineMeters(center, { lat: p.location.latitude, lng: p.location.longitude }) / 100) *
+        100
       : 0,
     // Route through our own /api/photo proxy so the API key never reaches the client and the
     // paid Place Photo SKU is fetched on demand.

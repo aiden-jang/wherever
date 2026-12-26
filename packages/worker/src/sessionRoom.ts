@@ -7,7 +7,6 @@ import { visitedPlaces } from "./db/schema.js";
 import {
   ExpiredRoomError,
   EXPIRED_ROOM_REASON,
-  SESSION_TTL_MS,
   expireRoom,
   legacyRoomDeadline,
   putLive,
@@ -19,7 +18,8 @@ import {
   type SessionFilters,
   type Vibe,
 } from "@wherever/shared";
-import { clientMessageSchema, hostCredentialSchema } from "@wherever/shared/schemas";
+import { clientMessageSchema } from "@wherever/shared/schemas";
+import { initializeRoom } from "./createRoom.js";
 import type { Env } from "./env.js";
 
 import {
@@ -43,7 +43,14 @@ import { scrubLegacyPlaces } from "./roomPlaces.js";
 import { resolveIdentity } from "./roomIdentity.js";
 import { saveRoomFilters } from "./vibeFilters.js";
 import { restoreVibeFilters, sendVibes, setVibe } from "./vibeTally.js";
-import { attachmentsOn, broadcastTo, resultMessage, sendTo, broadcastSessionState } from "./roomSockets.js";
+import {
+  attachmentsOn,
+  broadcastTo,
+  resultMessage,
+  sendTo,
+  broadcastSessionState,
+  rejectJoin,
+} from "./roomSockets.js";
 import { presentHistory, readDeck, readDemoMode } from "./deckSource.js";
 import { sendResumedDeck, sendRoundPlace } from "./roundResume.js";
 
@@ -58,20 +65,13 @@ export class SessionRoom extends DurableObject<Env> {
   }
 
   /** RPC: the Worker calls this right after creating the session row. */
-  async initialize(meta: SessionMeta, createdAt: number, creatorClientId: string): Promise<boolean> {
-    if (!hostCredentialSchema.safeParse(creatorClientId).success) return false;
-    const existing = await this.ctx.storage.get<SessionMeta>("meta");
-    if (existing) return false;
-    if (await this.ctx.storage.get<boolean>("expired")) return false;
-    const hostId = crypto.randomUUID();
-    await this.ctx.storage.put({
-      meta,
-      expiresAt: createdAt + SESSION_TTL_MS,
-      hostId,
-      clientMap: { [creatorClientId]: { participantId: hostId, isHost: true } },
-    });
-    await rescheduleAlarm(this.ctx);
-    return true;
+  async initialize(
+    meta: SessionMeta,
+    createdAt: number,
+    creatorClientId: string,
+    id?: string,
+  ): Promise<boolean> {
+    return initializeRoom(this.ctx.storage, meta, createdAt, creatorClientId, id);
   }
 
   private async expired(): Promise<boolean> {
@@ -138,7 +138,7 @@ export class SessionRoom extends DurableObject<Env> {
     if (msg.type !== "join" && !socketIdentity(ws)) return;
     switch (msg.type) {
       case "join":
-        return this.handleJoin(ws, msg.displayName, msg.clientId, msg.lazyPlaces ?? false);
+        return this.handleJoin(ws, msg.code, msg.displayName, msg.clientId, msg.lazyPlaces ?? false);
       case "edit_search":
         return this.rounds.editSearch(ws);
       case "start_round":
@@ -164,7 +164,7 @@ export class SessionRoom extends DurableObject<Env> {
       case "set_vibe":
         return this.handleSetVibe(ws, msg.vibe);
       case "set_filters":
-        return this.handleSetFilters(ws, msg.filters);
+        return this.handleSetFilters(ws, msg.filters, msg.changeLocation);
       case "set_never_again":
         return this.handleSetNeverAgain(ws, msg.restaurantId, msg.neverAgain);
       case "react":
@@ -190,14 +190,18 @@ export class SessionRoom extends DurableObject<Env> {
     await broadcastSessionState(this.ctx);
   }
 
-  private async handleSetFilters(ws: WebSocket, filters: SessionFilters): Promise<void> {
+  private async handleSetFilters(
+    ws: WebSocket,
+    filters: SessionFilters,
+    changeLocation?: boolean,
+  ): Promise<void> {
     if (!(await isRoomHost(this.ctx, ws))) return;
     const meta = await this.ctx.storage.get<SessionMeta>("meta");
     if (!meta || meta.status !== "lobby") return;
     if (this.rounds.transitioning) {
       return sendTo(ws, { type: "error", message: "A round is already starting." });
     }
-    await saveRoomFilters(this.ctx.storage, filters);
+    await saveRoomFilters(this.ctx.storage, filters, changeLocation);
     await broadcastSessionState(this.ctx);
   }
 
@@ -312,30 +316,22 @@ export class SessionRoom extends DurableObject<Env> {
 
   private async handleJoin(
     ws: WebSocket,
+    code: string,
     displayName: string,
     clientId: string | undefined,
     lazyPlaces: boolean,
   ): Promise<void> {
     if (socketIdentity(ws)) return;
     if (attachmentsOn(this.ctx).length >= 32) {
-      return sendTo(ws, { type: "error", message: "This room is full." });
+      return rejectJoin(ws, "This room is full. Try joining again when a seat opens.");
     }
     const meta = await roomForJoin(this.ctx);
-    if (!meta) {
-      return sendTo(ws, {
-        type: "error",
-        message: "That room does not exist.",
-      });
-    }
+    if (!meta || meta.code !== code.toUpperCase()) return rejectJoin(ws, "That room does not exist.");
 
     const identity = await resolveIdentity(this.ctx.storage, clientId);
     if (identity === "unowned")
-      return sendTo(ws, {
-        type: "error",
-        message: "This older room has no verified host. Start a new room.",
-      });
-    if (!identity)
-      return sendTo(ws, { type: "error", message: "This room has reached its participant limit." });
+      return rejectJoin(ws, "This older room has no verified host. Start a new room.");
+    if (!identity) return rejectJoin(ws, "This room has reached its participant limit.");
     ws.serializeAttachment({ ...identity, displayName });
     if (await updateReturnGrace(this.ctx, identity.participantId)) await rescheduleAlarm(this.ctx);
 

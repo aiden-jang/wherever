@@ -86,7 +86,9 @@ photo origin; leave it empty for normal same-origin operation.
 
 ## Operations
 
-Workers Logs is enabled. From the root:
+Workers Logs retains application diagnostics. Query strings are redacted and
+automatic invocation logs are disabled because invite codes occur in paths.
+These settings do not erase earlier logs. From the root:
 
 ```bash
 pnpm --filter @wherever/worker exec wrangler tail
@@ -94,7 +96,13 @@ pnpm --filter @wherever/worker exec wrangler tail
 
 `GET /api/health` reports the configured source. `GET /api/usage` reports search,
 photo, and geocoding reservations and caps. The daily scheduled handler prunes old D1 session rows
-and visited records; room storage has its own Durable Object lifetime.
+and visited records. Each room expires independently. Check `room_cleanup_failed`
+for the number of failed room cleanups. Failed rows stay indexed for retry and the
+sweep continues with the other rooms.
+
+`room_creation_failed` reports a reservation or initialization failure. A retry
+in the same form can finish a partially created room. Repeated
+`room_codes_unavailable` events indicate that code allocation needs investigation.
 
 If starting a round reports that restaurants could not load, check Workers Logs
 for `places_search_failed`. It records the HTTP status and Google rejection codes,
@@ -113,9 +121,8 @@ GetPlace quota separately from Nearby Search in the Google Cloud console.
 query, key, or raw provider message. A true zero-result response returns 404;
 provider refusal or malformed provider data returns 502 so the client offers retry.
 
-`restaurant_deck_failed` records the caught exception for a failed start or new
-round, including failures outside the Google HTTP response. The room keeps its
-retryable state and the exception stays out of the client message. A successful
+`restaurant_deck_failed` records the action (start or replay) and omits raw exceptions.
+The room keeps its retryable state. A successful
 direct test with a key does not confirm that the deployed Worker has the same
 key configured or that the rest of its deck-loading path succeeds.
 

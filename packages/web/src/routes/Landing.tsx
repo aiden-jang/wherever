@@ -234,7 +234,7 @@ export default function Landing({ needsRoomReload }: { needsRoomReload: () => bo
 
   function setModal(next: "create" | "join" | null) {
     if (next === null && state?.landingDialog === true) {
-      navigate(-1);
+      void navigate(-1);
       return;
     }
     const updated = new URLSearchParams(params);

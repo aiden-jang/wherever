@@ -18,14 +18,13 @@ a connection, even if the installed app opens offline.
 
 ## Run locally
 
-Use Node.js 22.22.2 or a newer 22.x release and pnpm 9.15.0.
-[package.json](package.json) lists the other supported Node versions.
-If Corepack is unavailable, install the pinned CLI with `npm install -g pnpm@9.15.0`
-and skip the Corepack step. On Windows, the local Worker needs the
+Use Node.js 26 LTS from [.nvmrc](.nvmrc) and pnpm 12.31.0.
+Both CI jobs read the pnpm version from [package.json](package.json).
+If pnpm is missing, run `npm install -g pnpm@12.31.0`.
+On Windows, the local Worker needs the
 [Microsoft Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).
 
 ```sh
-corepack enable pnpm
 pnpm install --frozen-lockfile
 cp -n packages/worker/.dev.vars.example packages/worker/.dev.vars
 pnpm --filter @wherever/worker run db:migrate:local

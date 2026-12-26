@@ -24,6 +24,21 @@ For interface changes, also inspect desktop and narrow phone layouts, keyboard
 focus, reduced motion, long names, unavailable services, and recovery actions.
 [Quality checks](docs/quality.md) describes the browser setup and evidence workflow.
 
+## Dependency maintenance
+
+Dependabot checks npm packages and GitHub Actions weekly. Review npm major
+versions quarterly and assess security fixes as soon as they are published.
+Upgrade related packages together, such as React and React DOM. Review database
+tooling separately so migration changes can be inspected on their own.
+
+Check peer requirements and release notes. Keep [.nvmrc](.nvmrc), the package
+manager in [package.json](package.json), and local setup instructions aligned.
+Review build script permissions and overrides in [pnpm-workspace.yaml](pnpm-workspace.yaml).
+Remove an override when the unmodified dependency tree passes the audit and tests.
+Run `pnpm install --frozen-lockfile` and `pnpm run verify`. For bundler updates,
+inspect all three HTML entries, their fingerprinted assets and offline loading.
+Test Worker compatibility dates against the corresponding local runtime.
+
 ## Commits and pull requests
 
 Use Conventional Commits without a scope: `type: concise description`.

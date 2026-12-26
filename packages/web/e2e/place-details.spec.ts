@@ -87,6 +87,8 @@ for (const viewport of [
     await createRoom(page);
     await page.getByRole("button", { name: "Start swiping", exact: true }).click();
     await expect.poll(() => !!release).toBe(true);
+    // Suspense and the mounted room share a skeleton. Measure after the room takes focus.
+    await expect(page.getByRole("heading", { name: "Pick your dinner" })).toBeFocused();
     const card = page.locator(".meal-card").last();
     const photo = card.locator("[data-card-photo]");
     await expect(card).toBeVisible();

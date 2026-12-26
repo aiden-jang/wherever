@@ -39,6 +39,15 @@ it("quietly cycles example cards while keeping vote controls in place", () => {
   expect(announcement?.textContent).toContain("4.6 stars");
   expect(play).toHaveBeenCalledWith("like");
 });
+it("pauses immediately when the timer expires before React commits the hover", () => {
+  render(<LandingPreview />);
+  const preview = screen.getByRole("region", { name: "Example restaurant preview" });
+  act(() => {
+    fireEvent.mouseEnter(preview);
+    vi.advanceTimersByTime(3000);
+  });
+  expect(screen.getByText("Example 1 of 3")).toBeTruthy();
+});
 it("pauses during hover and keyboard focus, then resumes without a playback control", () => {
   render(<LandingPreview />);
   const preview = screen.getByRole("region", { name: "Example restaurant preview" });

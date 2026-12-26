@@ -1,7 +1,6 @@
 name = "wherever"
 main = "src/index.ts"
-compatibility_date = "2024-12-30"
-compatibility_flags = ["nodejs_compat"]
+compatibility_date = "2026-12-17"
 
 # Daily prune of sessions + visited-history older than the TTL (see pruneOldSessions in index.ts),
 # so D1 doesn't grow without bound. 4am UTC = low traffic.

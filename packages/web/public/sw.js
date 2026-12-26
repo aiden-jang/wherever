@@ -159,8 +159,8 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        // A failed revalidation must not become the answer when a cached copy exists.
-        .catch(() => hit ?? new Response(null, { status: 503 }));
+        // A failed module download must be retried on the next page load after reconnecting.
+        .catch(() => hit ?? new Response(null, { status: 503, headers: { "cache-control": "no-store" } }));
       event.waitUntil(fresh.then(() => undefined));
       return hit ?? fresh;
     }),

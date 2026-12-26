@@ -16,7 +16,7 @@ async function request(path: string, init: RequestInit, signal?: AbortSignal): P
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new Error("Couldn’t reach Wherever. Check your connection and try again.");
+    throw new Error("Couldn’t reach Wherever. Check your connection and try again.", { cause: error });
   }
 }
 

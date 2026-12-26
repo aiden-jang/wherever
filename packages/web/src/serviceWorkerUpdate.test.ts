@@ -1,6 +1,6 @@
 import source from "../public/sw.js?raw";
 import { runInNewContext } from "node:vm";
-import { expect, test, vi } from "vitest";
+import { assert, expect, test, vi } from "vitest";
 
 test("explicit no-store update checks bypass the installed shell cache", () => {
   const handlers = new Map<string, (event: unknown) => void>();
@@ -40,6 +40,7 @@ function installedWorker() {
   const skipWaiting = vi.fn();
   runInNewContext(source, {
     URL,
+    Response,
     caches: { match, open: async () => ({ addAll, match, put, keys: async () => [] }) },
     fetch,
     setTimeout: (callback: () => void) => callback(),
@@ -114,6 +115,18 @@ test("cached fingerprinted assets do not start another download", async () => {
   const event = await worker.visit("/assets/index-aBcDe123.js", "cors");
   expect(event.result).toBe(cached);
   expect(worker.fetch).not.toHaveBeenCalled();
+});
+
+test("an offline room script failure cannot be cached across a reconnect", async () => {
+  const worker = installedWorker();
+  worker.fetch.mockRejectedValueOnce(new TypeError("Offline"));
+  const path = "/assets/Lobby-aBcDe123.js";
+  const { result } = await worker.visit(path, "cors");
+  assert.instanceOf(result, Response);
+  expect(result.status).toBe(503);
+  expect(result.headers.get("cache-control")).toBe("no-store");
+  expect(worker.put).not.toHaveBeenCalled();
+  expect((await worker.visit(path, "cors")).result).toBe(worker.response);
 });
 
 test("the public shell cache write extends the event lifetime", async () => {

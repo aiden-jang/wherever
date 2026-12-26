@@ -12,7 +12,7 @@ export default function Share() {
   const joinable = code !== "";
 
   useEffect(() => {
-    if (joinable) navigate(`/s/${code}`, { replace: true });
+    if (joinable) void navigate(`/s/${code}`, { replace: true });
   }, [joinable, code, navigate]);
 
   if (joinable) return null;

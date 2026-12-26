@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { buzz } from "./haptics.js";
 import { Icon } from "./Icon.js";
@@ -51,8 +51,13 @@ const CARDS: TeaserCard[] = [
 export function LandingPreview({ suspended = false }: { suspended?: boolean }) {
   const reduce = useReducedMotion();
   const [frame, setFrame] = useState({ index: 0, direction: -1, manual: false });
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
+  const [interaction, setInteraction] = useState({ hovered: false, focused: false });
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  function updateInteraction(key: keyof typeof interaction, active: boolean) {
+    // A timer can expire before React commits the event and runs effect cleanup.
+    if (active) clearTimeout(timer.current);
+    setInteraction((current) => ({ ...current, [key]: active }));
+  }
   const [visible, setVisible] = useState(() => !document.hidden);
   useEffect(() => {
     const update = () => setVisible(!document.hidden);
@@ -60,8 +65,8 @@ export function LandingPreview({ suspended = false }: { suspended?: boolean }) {
     return () => document.removeEventListener("visibilitychange", update);
   }, []);
   useEffect(() => {
-    if (reduce !== false || hovered || focused || !visible || suspended) return;
-    const timer = setTimeout(
+    if (reduce !== false || interaction.hovered || interaction.focused || !visible || suspended) return;
+    timer.current = setTimeout(
       () =>
         setFrame((current) => ({
           index: (current.index + 1) % CARDS.length,
@@ -70,8 +75,8 @@ export function LandingPreview({ suspended = false }: { suspended?: boolean }) {
         })),
       3000,
     );
-    return () => clearTimeout(timer);
-  }, [reduce, hovered, focused, visible, suspended, frame.index]);
+    return () => clearTimeout(timer.current);
+  }, [reduce, interaction, visible, suspended, frame.index]);
   const card = CARDS[frame.index]!;
   function vote(direction: "left" | "right") {
     buzz(direction === "right" ? 12 : [8, 20]);
@@ -87,11 +92,12 @@ export function LandingPreview({ suspended = false }: { suspended?: boolean }) {
     <section
       className="preview-card"
       aria-label="Example restaurant preview"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
+      onMouseEnter={() => updateInteraction("hovered", true)}
+      onMouseLeave={() => updateInteraction("hovered", false)}
+      onFocusCapture={() => updateInteraction("focused", true)}
       onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false);
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          updateInteraction("focused", false);
       }}
     >
       <div className="preview-card-viewport" aria-live={frame.manual ? "polite" : "off"} aria-atomic="true">
@@ -104,7 +110,7 @@ export function LandingPreview({ suspended = false }: { suspended?: boolean }) {
               key={card.image}
               src={card.image}
               alt=""
-              {...(frame.index === 0 ? { fetchpriority: "high" } : {})}
+              fetchPriority={frame.index === 0 ? "high" : undefined}
               width={640}
               height={400}
               onError={(event) => {

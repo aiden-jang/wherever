@@ -104,7 +104,7 @@ export function LocationPicker({
     setNycOpen(!nycOpen);
   }
 
-  async function useNearMe() {
+  async function selectDeviceLocation() {
     if (searching.current || deferDeviceLocation) return;
     const version = ++request.current;
     setSearchPending(true);
@@ -177,7 +177,7 @@ export function LocationPicker({
           <button
             type="button"
             aria-pressed={nearMe}
-            onClick={() => void useNearMe()}
+            onClick={() => void selectDeviceLocation()}
             disabled={deferDeviceLocation || busy}
             className={`min-h-11 shrink-0 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${
               nearMe ? "bg-acid text-ink border-acid" : "border-white/15 text-cream hover:border-white/30"
@@ -275,7 +275,7 @@ export function LocationPicker({
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
                   e.preventDefault(); // don't submit the outer create form
-                  runSearch();
+                  void runSearch();
                 }
               }}
               // Takes a town too, but the zip is the case a phone can fill for you.

@@ -1,2 +1,10 @@
 packages:
   - "packages/*"
+
+allowBuilds:
+  esbuild: true
+  workerd: true
+
+overrides:
+  # Drizzle Kit still resolves esbuild 0.18 through this loader (GHSA-67mh-4wv8-2f99).
+  "@esbuild-kit/core-utils>esbuild": "^0.25.12"

@@ -7,7 +7,7 @@ export function useShareAction(key: string) {
   const [status, setStatus] = useState<Status>(null);
   const generation = useRef(0);
   const busy = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useLayoutEffect(() => {
     generation.current += 1;
     busy.current = false;

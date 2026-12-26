@@ -76,9 +76,10 @@ function LobbyRoom({ code, displayName }: { code: string; displayName: string })
     reactions,
     send,
   } = state;
+  const hasDeck = Boolean(deck?.length);
   useEffect(() => {
-    if (deck?.length) void import("../components/MatchScreen.js").catch(() => undefined);
-  }, [Boolean(deck?.length)]);
+    if (hasDeck) void import("../components/MatchScreen.js").catch(() => undefined);
+  }, [hasDeck]);
   const lobbyHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (session?.status === "lobby") lobbyHeading.current?.focus({ preventScroll: true });

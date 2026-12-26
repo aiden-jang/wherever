@@ -20,7 +20,12 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), htmlSiteUrl],
     build: {
-      rollupOptions: {
+      modulePreload: {
+        // Let import() request its own chunk. WebKit can reuse a failed preload after reconnecting.
+        resolveDependencies: (file, deps, { hostType }) =>
+          hostType === "js" ? deps.filter((dep) => dep !== file) : deps,
+      },
+      rolldownOptions: {
         input: ["index.html", "privacy.html", "terms.html"].map((file) => here + file),
       },
     },

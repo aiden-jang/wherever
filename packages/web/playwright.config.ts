@@ -15,11 +15,19 @@ export default defineConfig({
   use: { baseURL, trace: "retain-on-failure", screenshot: "only-on-failure", serviceWorkers: "block" },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    {
+      name: "webkit",
+      use: {
+        ...devices["Desktop Safari"],
+        // Windows WebKit crashes while taking native view-transition snapshots.
+        // Keep normal motion on the CI WebKit port and in the explicit motion tests.
+        contextOptions: process.platform === "win32" ? { reducedMotion: "reduce" } : {},
+      },
+    },
   ],
   webServer: {
     cwd: fileURLToPath(new URL("../worker", import.meta.url)),
-    command: `pnpm exec wrangler d1 migrations apply wherever --local --persist-to .wrangler/e2e && pnpm exec wrangler dev --ip 127.0.0.1 --port ${port} --inspector-port 34502 --persist-to .wrangler/e2e --var RESTAURANT_SOURCE:mock`,
+    command: `pnpm run e2e:serve --port ${port} --inspector-port 34502`,
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,

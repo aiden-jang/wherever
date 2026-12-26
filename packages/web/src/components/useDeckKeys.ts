@@ -28,7 +28,6 @@ export function useDeckKeys({
         detailOpen ||
         event.defaultPrevented ||
         event.isComposing ||
-        event.repeat ||
         event.altKey ||
         event.shiftKey ||
         !main ||
@@ -43,12 +42,12 @@ export function useDeckKeys({
         event.key === "Backspace" ||
         ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "z")
       ) {
-        if (canUndo) {
-          event.preventDefault();
-          undoLast();
-        }
+        // Backspace can navigate away from the room after the single Undo is spent.
+        if (event.key === "Backspace" || canUndo) event.preventDefault();
+        if (canUndo && !event.repeat) undoLast();
         return;
       }
+      if (event.repeat) return;
       const action =
         event.key === "ArrowLeft"
           ? "left"

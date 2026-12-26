@@ -26,7 +26,16 @@ const cases = [
   "no-match",
   "missing",
 ];
-const widths = [320, 390, 430, 768, 1440];
+const viewports = [
+  [320, 568],
+  [390, 844],
+  [430, 932],
+  [768, 1024],
+  [844, 390],
+  [1366, 768],
+  [1440, 900],
+  [1920, 1080],
+];
 const filters = {
   radiusMeters: 4800,
   maxPriceTier: 4,
@@ -174,7 +183,7 @@ async function setup(page, name) {
   if (["join", "qr-error"].includes(name)) {
     await page.getByRole("button", { name: "Join with a code" }).click();
     if (name === "qr-error") {
-      await page.getByRole("button", { name: "Or point your camera at their code" }).click();
+      await page.getByRole("button", { name: "Scan a QR code" }).click();
       await page.getByRole("alert").waitFor();
     }
   }
@@ -228,13 +237,19 @@ async function run() {
   mkdirSync(output, { recursive: true });
   const browser = await chromium.launch();
   try {
-    for (const name of cases) {
-      if (process.env.WHEREVER_UI_CASE && name !== process.env.WHEREVER_UI_CASE) continue;
-      for (const width of widths) {
+    const selected = cases.filter(
+      (name) => !process.env.WHEREVER_UI_CASE || name === process.env.WHEREVER_UI_CASE,
+    );
+    if (!selected.length) throw new Error("Unknown WHEREVER_UI_CASE");
+    for (const name of selected) {
+      for (const [width, height] of viewports) {
+        const mobile = width < 768 || height < 500;
         const context = await browser.newContext({
-          viewport: { width, height: 900 },
+          viewport: { width, height },
+          isMobile: mobile,
+          hasTouch: mobile,
           serviceWorkers: "block",
-          reducedMotion: "reduce",
+          reducedMotion: width === 430 || width === 1366 ? "no-preference" : "reduce",
         });
         const page = await context.newPage();
         const errors = [];
@@ -252,11 +267,18 @@ async function run() {
             throw new Error(`${name} ${width}: horizontal overflow`);
           if (errors.length) throw new Error(`${name} ${width}: ${errors.join(", ")}`);
           await page.screenshot({
-            path: resolve(output, `${name}-${width}.png`),
+            path: resolve(output, `${name}-${width}x${height}.png`),
             fullPage: true,
             animations: "disabled",
           });
-          process.stdout.write(`Reviewed ${name} at ${width}\n`);
+          if (width === 390 && ["create", "join", "name"].includes(name)) {
+            const field = page.getByRole("textbox", { name: name === "join" ? "Room code" : "Your name" });
+            await field.focus();
+            await page.setViewportSize({ width, height: 460 });
+            await field.scrollIntoViewIfNeeded();
+            await page.screenshot({ path: resolve(output, `${name}-keyboard.png`), animations: "disabled" });
+          }
+          process.stdout.write(`Reviewed ${name} at ${width}x${height}\n`);
         } finally {
           await context.close();
         }

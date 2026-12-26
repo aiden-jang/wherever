@@ -248,7 +248,10 @@ export function SwipeDeck({
       ref={undoButton}
       type="button"
       data-deck-control
-      onClick={undoLast}
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        undoLast();
+      }}
       disabled={disabled}
       aria-label="Undo last vote"
       className="vote-undo inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium enabled:hover:underline disabled:opacity-60"

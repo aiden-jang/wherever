@@ -9,8 +9,8 @@ const DOCS = [
   "DECISIONS.md",
   "CONVENTIONS.md",
   "CONTRIBUTING.md",
-  ...globSync(".github/**/*.md"),
-  ...globSync("docs/**/*.md"),
+  ...globSync(".github/**/*.md").map((path) => path.replaceAll("\\", "/")),
+  ...globSync("docs/**/*.md").map((path) => path.replaceAll("\\", "/")),
   "packages/worker/migrations/README.md",
 ];
 
@@ -39,7 +39,7 @@ const scripts = new Set(
 const files = new Set(
   globSync("{packages,scripts,.github}/**/*", { withFileTypes: true })
     .filter((d) => d.isFile())
-    .map((d) => `${d.parentPath}/${d.name}`),
+    .map((d) => `${d.parentPath}/${d.name}`.replaceAll("\\", "/")),
 );
 
 const problems = [];

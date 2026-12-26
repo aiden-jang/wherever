@@ -79,6 +79,15 @@ Use `WHEREVER_UI_OUTPUT` to choose the output directory and `WHEREVER_UI_CASE` t
 review one fixture state. Only local preview origins are accepted. Default captures
 are ignored; summarize relevant findings and unavailable checks in the change description.
 
+The capture set includes short and landscape phones, tablets, laptops and wide desktops.
+The large phone and laptop run with normal motion. Other sizes request reduced motion.
+Extra form captures simulate keyboard space by reducing the viewport after focusing a field.
+Check scrolling and the native keyboard separately on devices.
+
+On Windows, Playwright's WebKit build can crash during native view transitions.
+The local WebKit project defaults to reduced motion there. Chromium, the explicit
+motion checks and WebKit on Linux still exercise normal motion.
+
 The capture tool uses browser-only socket and API fixtures with production assets.
 Use Worker integration tests to verify backend behavior.
 

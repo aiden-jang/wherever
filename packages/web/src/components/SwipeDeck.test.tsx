@@ -66,7 +66,8 @@ it("allows one step back, then requires another vote before Undo is available ag
   expect(undo.mock.calls[0]![0]).toMatchObject({ restaurantId: "Ramen" });
   expect(document.activeElement).toBe(screen.getByRole("main"));
   expect(screen.queryByRole("button", { name: "Undo last vote" })).toBeNull();
-  fireEvent.keyDown(document.activeElement!, { key: "Backspace" });
+  expect(fireEvent.keyDown(document.activeElement!, { key: "Backspace" })).toBe(false);
+  expect(fireEvent.keyDown(document.activeElement!, { key: "Backspace", repeat: true })).toBe(false);
   expect(undo).toHaveBeenCalledTimes(1);
   expect(screen.getByText("Place 2 of 4")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Yes, please" }));

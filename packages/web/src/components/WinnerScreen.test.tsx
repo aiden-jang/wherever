@@ -89,7 +89,8 @@ it("keeps the winner free of credits and opens the selected photo in a credited 
   fireEvent.click(screen.getByRole("button", { name: "Next photo" }));
   expect(screen.queryByText("Second author")).toBeNull();
   const trigger = screen.getByRole("button", { name: /View photos/ });
-  trigger.focus();
+  // A pointer click can open the viewer without first moving focus to the button.
+  expect(document.activeElement).not.toBe(trigger);
   fireEvent.click(trigger);
   const viewer = screen.getByRole("dialog", { name: "Dinner Spot photos" });
   expect(within(viewer).getByRole("link", { name: "Second author" })).toBeTruthy();

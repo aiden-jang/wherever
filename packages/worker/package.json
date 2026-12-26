@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "e2e:serve": "wrangler d1 migrations apply wherever --local --persist-to .wrangler/e2e && wrangler dev --ip 127.0.0.1 --persist-to .wrangler/e2e --var RESTAURANT_SOURCE:mock",
     "deploy": "pnpm --filter @wherever/web build && pnpm run deploy:assets",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -16,7 +17,7 @@
   "dependencies": {
     "@wherever/shared": "workspace:*",
     "drizzle-orm": "^0.45.4",
-    "hono": "^4.13.16"
+    "hono": "^4.13.26"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.4.8",

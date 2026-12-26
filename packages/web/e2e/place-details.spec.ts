@@ -87,18 +87,21 @@ for (const viewport of [
     await createRoom(page);
     await page.getByRole("button", { name: "Start swiping", exact: true }).click();
     await expect.poll(() => !!release).toBe(true);
-    const placeholder = page.locator(".meal-card").last();
-    await expect(placeholder).toBeVisible();
-    const cardBefore = (await placeholder.boundingBox())!;
-    const photoBefore = (await placeholder.locator("[data-card-photo]").boundingBox())!;
+    const card = page.locator(".meal-card").last();
+    const photo = card.locator("[data-card-photo]");
+    await expect(card).toBeVisible();
+    await expect(photo).toBeVisible();
+    const cardBefore = (await card.boundingBox())!;
+    const photoBefore = (await photo.boundingBox())!;
     await page.screenshot({
       path: test.info().outputPath(`dealing-${viewport.width}.png`),
       animations: "disabled",
     });
     release!();
     await expect(page.getByRole("button", { name: /^See details for / })).toBeVisible();
-    const cardAfter = (await page.locator(".meal-card").last().boundingBox())!;
-    const photoAfter = (await page.locator("[data-card-photo]").last().boundingBox())!;
+    await expect(photo).toBeVisible();
+    const cardAfter = (await card.boundingBox())!;
+    const photoAfter = (await photo.boundingBox())!;
     expect(Math.abs(cardBefore.width - cardAfter.width)).toBeLessThanOrEqual(1);
     expect(Math.abs(cardBefore.height - cardAfter.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(photoBefore.height - photoAfter.height)).toBeLessThanOrEqual(1);

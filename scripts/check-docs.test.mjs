@@ -37,6 +37,14 @@ test("a documented symbol resolves against source", () => {
   assert.equal(result.status, 0, result.stderr);
 });
 
+test("nested repository paths match Markdown separators on every platform", () => {
+  const found = check("See `packages/example/src/example.ts`.");
+  assert.equal(found.status, 0, found.stderr);
+  const missing = check("See `packages/other/src/example.ts`.");
+  assert.equal(missing.status, 1);
+  assert.match(missing.stderr, /no such file/);
+});
+
 test("a missing symbol still fails documentation verification", () => {
   const result = check("Use missingSymbol.\n");
   assert.equal(result.status, 1, result.stderr);

@@ -30,7 +30,8 @@ try {
       out: relative(worker, output),
     })});\n`,
   );
-  const result = spawnSync("pnpm", ["exec", "drizzle-kit", "generate", "--config", config], {
+  const cli = fileURLToPath(new URL("./bin.cjs", import.meta.resolve("drizzle-kit")));
+  const result = spawnSync(process.execPath, [cli, "generate", "--config", config], {
     cwd: worker,
     encoding: "utf8",
     timeout: 15_000,

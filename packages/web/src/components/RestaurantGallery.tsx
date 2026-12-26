@@ -54,7 +54,14 @@ export function RestaurantGallery({
         </a>
       )}
       {compact && photos.length > 0 && (
-        <button type="button" className="gallery-expand" onClick={() => setExpanded(true)}>
+        <button
+          type="button"
+          className="gallery-expand"
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
+            setExpanded(true);
+          }}
+        >
           View photos <span aria-hidden>↗</span>
         </button>
       )}
